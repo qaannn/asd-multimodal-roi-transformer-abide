@@ -10,13 +10,24 @@ from src.dcan import build_dcan_dataset, inspect_dcan
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--inspect", action="store_true"); ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--inspect", action="store_true"); ap.add_argument("--check", action="store_true", help="periksa cache yang sudah ada (keselarasan & ringkasan)"); ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--atlas", default=DCAN_ATLAS); ap.add_argument("--min-seconds", type=float, default=DCAN_MIN_SECONDS)
     ap.add_argument("--workers", type=int, default=8)
     a = ap.parse_args()
     prepare_environment()
     if a.inspect:
         inspect_dcan(a.atlas); return
+    if a.check:
+        import numpy as np
+        from src.config import CACHE_DIR
+        from src.data import validate_dataset_dict
+        z = np.load(CACHE_DIR + "data_abide12_dcan.npz"); D = {k: z[k] for k in z.files}
+        validate_dataset_dict(D)
+        print({k: (v.shape if hasattr(v, "shape") else v) for k, v in D.items()})
+        for sv in (1, 2):
+            m = D["src"] == sv
+            print(f"ABIDE {'I' if sv == 1 else 'II'}: N={int(m.sum())} | ASD={int(D['y'][m].sum())} TD={int((1 - D['y'][m]).sum())} | situs={len(set(D['site'][m]))}")
+        print("OK: semua larik sejajar."); return
     out = None
     if a.limit:                                              # uji coba: jangan menimpa cache penuh
         from src.config import CACHE_DIR
