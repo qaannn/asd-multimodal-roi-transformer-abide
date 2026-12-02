@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .config import (prepare_environment, DCAN_RAW_DIR, DCAN_ATLAS, DCAN_MIN_SECONDS, DCAN_FD, CSV_PATH, CACHE_DIR, TABEL_DIR, FEATURES)
-from .data import load_clinical_safe, clean_clinical, make_folds
+from .data import load_clinical_safe, clean_clinical, make_folds, validate_dataset_dict
 
 BASE = "https://s3.amazonaws.com/fcp-indi"
 PREFIX = {"abide1": "data/Projects/ABIDE/Derivatives/DCAN/", "abide2": "data/Projects/ABIDE2/Derivatives/DCAN/"}
@@ -124,6 +124,13 @@ def connectivity(ts):
     return np.clip(C, -1, 1).astype(np.float32)
 
 
+def _read_tsv(path):
+    try:
+        return pd.read_csv(path, sep="\t")
+    except UnicodeDecodeError:
+        return pd.read_csv(path, sep="\t", encoding="latin1")
+
+
 # ------------------------------------------------------------------ fenotipik ABIDE II
 _CAND = {
     "SUB_ID": ["SUB_ID", "participant_id", "sub_id", "subject", "subject_id"],
@@ -137,7 +144,7 @@ _CAND = {
 
 
 def _first_col(df, names):
-    low = {c.lower(): c for c in df.columns}
+    low = {str(c).strip().lower(): c for c in df.columns}
     return next((low[n.lower()] for n in names if n.lower() in low), None)
 
 
@@ -169,6 +176,7 @@ def _hand(v):
 
 def standardize_abide2(df, site):
     """Tabel participants.tsv satu situs -> kolom bergaya ABIDE I (sebelum clean_clinical). Mengembalikan (df, laporan)."""
+    df = df.copy(); df.columns = [str(c).strip() for c in df.columns]     # header ABIDE II punya spasi, mis. 'age_at_scan '
     out, laporan = pd.DataFrame(index=df.index), {}
     for col, names in _CAND.items():
         src = _first_col(df, names)
@@ -188,21 +196,33 @@ def load_abide2_phenotypic(raw_dir=DCAN_RAW_DIR):
     """Unduh participants.tsv tiap situs ABIDE II, seragamkan kolom, lalu bersihkan dengan aturan yang sama dengan ABIDE I."""
     d = os.path.join(raw_dir, "abide2_participants"); os.makedirs(d, exist_ok=True)
     sites, _ = s3_list(RAW_ABIDE2)
-    frames, lap = [], {}
+    frames, lap, tanpa_tsv = [], {}, []
     for s in sites:
         name = s.rstrip("/").split("/")[-1]
         if not name.startswith("ABIDEII-"):
             continue
         f = os.path.join(d, name + ".tsv")
+        if os.path.exists(f) and os.path.getsize(f) == 0:
+            os.remove(f)                                       # sisa unduhan gagal (0 byte)
         if not os.path.exists(f):
             try:
-                open(f, "wb").write(_http_get(f"{BASE}/{s}participants.tsv"))
+                data = _http_get(f"{BASE}/{s}participants.tsv")  # unduh dulu; baru dibuka untuk ditulis
             except Exception as e:                           # noqa: BLE001
-                print(f"  participants.tsv {name} gagal: {e}"); continue
-        std, lp = standardize_abide2(pd.read_csv(f, sep="\t"), name.replace("ABIDEII-", ""))
+                print(f"  participants.tsv {name} tidak tersedia: {e}"); tanpa_tsv.append(name); continue
+            if not data.strip():
+                tanpa_tsv.append(name); continue
+            with open(f, "wb") as fh:
+                fh.write(data)
+        try:
+            raw = _read_tsv(f)
+        except Exception as e:                               # noqa: BLE001
+            print(f"  participants.tsv {name} tidak terbaca: {e}"); tanpa_tsv.append(name); continue
+        std, lp = standardize_abide2(raw, name.replace("ABIDEII-", ""))
         frames.append(std); lap[name] = lp
+    if tanpa_tsv:
+        print(f"  Situs ABIDE II tanpa fenotipik (subjeknya tidak dapat dipakai): {tanpa_tsv}")
     if not frames:
-        raise RuntimeError("Tidak ada participants.tsv ABIDE II yang berhasil diunduh")
+        raise RuntimeError("Tidak ada participants.tsv ABIDE II yang berhasil dibaca")
     allp = pd.concat(frames, ignore_index=True)
     missing = [c for c in ("SUB_ID", "DX_GROUP", "AGE_AT_SCAN", "SEX") if allp[c].isna().all()]
     if missing:
@@ -246,6 +266,14 @@ def build_dcan_dataset(atlas=DCAN_ATLAS, min_seconds=DCAN_MIN_SECONDS, fd=DCAN_F
     p2 = p2[["SUB_ID", "SITE_ID", "DX_GROUP"] + FEATURES].assign(src=2)
     pheno = pd.concat([p1, p2], ignore_index=True).dropna(subset=["SUB_ID"])
     pheno["SUB_ID"] = pheno["SUB_ID"].astype(int)
+    dup = int(pheno.duplicated(subset=["src", "SUB_ID"]).sum())
+    if dup:                                                  # SUB_ID ganda di fenotipik (mis. situs longitudinal): ambil baris pertama
+        g = pheno[pheno.duplicated(subset=["src", "SUB_ID"], keep=False)].sort_values(["src", "SUB_ID"])
+        bentrok = int((g.groupby(["src", "SUB_ID"])["DX_GROUP"].nunique() > 1).sum())
+        print(f"  PERHATIAN: {dup} baris fenotipik dengan SUB_ID ganda dibuang (dipertahankan yang pertama); "
+              f"{bentrok} SUB_ID punya label diagnosis yang BERTENTANGAN antar baris")
+        print("  contoh:\n" + g[["src", "SUB_ID", "SITE_ID", "DX_GROUP"]].head(8).to_string(index=False))
+        pheno = pheno.drop_duplicates(subset=["src", "SUB_ID"], keep="first")
     print(f"Fenotipik ASD/TD: ABIDE I {len(p1)} | ABIDE II {len(p2)}")
 
     todo, log = [], []
@@ -270,14 +298,17 @@ def build_dcan_dataset(atlas=DCAN_ATLAS, min_seconds=DCAN_MIN_SECONDS, fd=DCAN_F
     if not ok:
         raise RuntimeError("Tidak ada subjek yang lolos. Jalankan --inspect untuk memeriksa nama berkas dan jalur S3.")
 
-    idx = pd.DataFrame({"src": [h["src"] for h in ok], "SUB_ID": [h["sub_id"] for h in ok]})
-    P = idx.merge(pheno, on=["src", "SUB_ID"], how="left")
+    # penggabungan berkunci: urutan & jumlah baris SAMA PERSIS dengan matriks M (bukan merge yang bisa menggandakan baris)
+    pk = pheno.set_index(["src", "SUB_ID"])
+    P = pk.loc[list(zip([h["src"] for h in ok], [h["sub_id"] for h in ok]))].reset_index()
+    assert len(P) == len(ok), "baris fenotipik tidak sejajar dengan matriks konektivitas"
     y = (P["DX_GROUP"].to_numpy() == 1).astype(int)
     site = np.array([f"A{s}_{x}" for s, x in zip(P["src"], P["SITE_ID"].astype(str))], dtype="U24")
     D = dict(M=np.stack([h["M"] for h in ok]), y=y, sub_id=P["SUB_ID"].to_numpy().astype(int), site=site,
              clin=P[FEATURES].to_numpy(dtype=np.float32), src=P["src"].to_numpy().astype(int),
              sisa_detik=np.array([h["sisa_detik"] for h in ok], np.float32))
     D["fold"] = make_folds(D["y"], D["site"])
+    validate_dataset_dict(D)
     np.savez_compressed(out, **D)
     print(f"Tersimpan: {out} | N={len(y)} (ABIDE I {(D['src'] == 1).sum()}, ABIDE II {(D['src'] == 2).sum()}) | "
           f"ASD={y.sum()} TD={(1 - y).sum()} | ROI={D['M'].shape[-1]} | situs={len(set(site))}")
@@ -288,7 +319,7 @@ def inspect_dcan(atlas=DCAN_ATLAS, raw_dir=DCAN_RAW_DIR):
     """Pemeriksaan cepat sebelum unduhan massal: kolom ABIDE II dan contoh nama berkas DCAN."""
     sites, _ = s3_list(RAW_ABIDE2)
     nama = next(s.rstrip("/").split("/")[-1] for s in sites if s.rstrip("/").split("/")[-1].startswith("ABIDEII-"))
-    df = pd.read_csv(__import__("io").StringIO(_http_get(f"{BASE}/{RAW_ABIDE2}{nama}/participants.tsv").decode()), sep="\t")
+    df = pd.read_csv(__import__("io").StringIO(_http_get(f"{BASE}/{RAW_ABIDE2}{nama}/participants.tsv").decode("latin1")), sep="\t")
     std, lap = standardize_abide2(df, nama)
     print(f"[ABIDE II / {nama}] kolom asli: {list(df.columns)}\nPemetaan: {lap}\nNaN per kolom hasil:\n{std.isna().sum().to_string()}")
     for ds in ("abide1", "abide2"):
