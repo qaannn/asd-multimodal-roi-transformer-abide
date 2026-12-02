@@ -52,6 +52,16 @@ def make_folds(y, site, seed=SEED, n_splits=5):
 DATASET_NAMES = ("abide1_pcp", "abide1_dcan", "abide12_dcan")
 
 
+def validate_dataset_dict(D):
+    """Semua larik per-subjek (M, y, sub_id, site, clin, fold, src, ...) harus berjumlah baris SAMA. Bila tidak, data rusak."""
+    n = len(D["y"])
+    salah = {k: len(v) for k, v in D.items() if getattr(v, "ndim", 0) >= 1 and len(v) != n}
+    if salah:
+        raise ValueError(f"Cache dataset TIDAK sejajar: y={n} baris, tetapi {salah}. Jangan dipotong manual (label bisa bergeser). "
+                         "Bangun ulang dengan versi terbaru: python scripts/00_build_dcan_dataset.py (hapus cache lama dulu).")
+    return D
+
+
 def load_dcan_dataset(name):
     """abide12_dcan = ABIDE I + II (DCAN). abide1_dcan = subset ABIDE I dari berkas yang sama (fold dibuat ulang)."""
     path = CACHE_DIR + "data_abide12_dcan.npz"
@@ -59,6 +69,7 @@ def load_dcan_dataset(name):
         raise FileNotFoundError(f"{path} belum ada. Jalankan dulu: python scripts/00_build_dcan_dataset.py")
     z = np.load(path)
     D = {k: z[k] for k in z.files}
+    validate_dataset_dict(D)
     if name == "abide1_dcan":
         m = D["src"] == 1
         D = {k: (v[m] if getattr(v, "ndim", 0) >= 1 and len(v) == len(m) else v) for k, v in D.items()}
