@@ -1,0 +1,16 @@
+# lingkungan & cache
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.env
+
+# data (besar + syarat penggunaan ABIDE) -> unduh ulang lewat scripts/01
+data/
+cache/
+abide_pcp/
+*.nii
+*.nii.gz
+data_v2.npz
+conn_cc200.npz
+feats_*.npy

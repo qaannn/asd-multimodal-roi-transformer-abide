@@ -128,6 +128,15 @@ Catatan: pipeline DCAN berbeda dari C-PAC (hasil utama di atas), sehingga angka 
 di atas. ComBat dipelajari hanya dari data latih tiap fold dan tanpa label. Jalur S3/nama berkas DCAN dan kolom fenotipik ABIDE II
 belum diuji terhadap server sesungguhnya (verifikasi dengan `--inspect`).
 
+## Pemecahan masalah (skenario DCAN)
+
+- **`IndexError: boolean index did not match ...` / `Cache dataset TIDAK sejajar`**: cache dibuat dengan versi lama builder yang menggandakan baris fenotipik
+  ABIDE II ber-SUB_ID ganda (matriks `M` lebih sedikit daripada `y`). **Jangan memotong array secara manual** (label ABIDE II akan bergeser dan hasil menjadi salah
+  tanpa error). Hapus `data_abide12_dcan*.npz` dan `feats_resnet_*.npy` lama di `cache/`, lalu jalankan ulang `scripts/00_build_dcan_dataset.py` dan
+  `scripts/00_build_dcan_dataset.py --check`.
+- `participants.tsv` 404 untuk beberapa situs ABIDE II: subjek situs itu tidak punya fenotipik sehingga dikeluarkan (dicatat di `dcan_inclusion_log.csv`).
+- Setelah mengganti jenis runtime Colab, jalankan ulang semua sel dari atas (mount Drive, clone, `pip install`, `%env`). Selalu `%cd /content` sebelum `git clone`.
+
 ## Data
 
 Data tidak didistribusikan di repo ini (ukuran dan syarat penggunaan ABIDE). Dibutuhkan:
@@ -142,7 +151,7 @@ Variabel lingkungan: `ASD_DATA_DIR`, `ASD_RESULT_DIR`, `ASD_ABIDE_DIR`, `ASD_MIS
 
 Gunakan `notebooks/00_colab_runner.ipynb`. Setelah mengganti runtime, jalankan ulang semua sel dari atas (mount Drive dulu).
 ```
-pip install -r requirements.txt
+# Colab: pip install -r requirements-colab.txt -c constraints.txt (lihat notebook). Lokal: pip install -r requirements.txt
 python scripts/01_prepare_data_and_tables.py
 python scripts/02_baseline_linear.py
 python scripts/03_train_deep.py                # GPU (T4); ±35-60 menit

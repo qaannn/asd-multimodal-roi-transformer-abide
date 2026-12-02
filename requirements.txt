@@ -1,3 +1,4 @@
+# Untuk komputer LOKAL / environment sendiri. Di Google Colab pakai requirements-colab.txt (jangan memasang ulang pandas/numpy/torch).
 numpy>=1.26
 pandas>=2.0
 scipy>=1.11

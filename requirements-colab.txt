@@ -1,0 +1,8 @@
+# Untuk GOOGLE COLAB: hanya paket yang BELUM bawaan Colab.
+# numpy, pandas, scipy, scikit-learn, torch, torchvision, requests sudah ada di Colab dan JANGAN diubah.
+# Pasang dengan constraint dari versi yang terpasang (lihat sel instalasi di notebooks/00_colab_runner.ipynb):
+#   pip freeze | grep -E "^(numpy|pandas|scipy|scikit-learn|torch|torchvision|requests)==" > /content/constraints.txt
+#   pip install -r requirements-colab.txt -c /content/constraints.txt
+nilearn
+nibabel
+timm
