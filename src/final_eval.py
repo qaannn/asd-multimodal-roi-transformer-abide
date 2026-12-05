@@ -51,6 +51,20 @@ def _subset(D, m):
     return {k: (v[m] if getattr(v, "ndim", 0) >= 1 and len(v) == len(m) else v) for k, v in D.items()}
 
 
+def _fill_empty_clinical(D):
+    """Kolom klinis yang KOSONG SELURUHNYA pada subset (mis. HANDEDNESS_CATEGORY di ABIDE II) dibuang diam-diam oleh
+    SimpleImputer -> token klinis tinggal 6, padahal model mengharapkan 7 (RuntimeError 6 vs 7). Kolom tersebut diisi
+    konstanta 0 agar dimensi tetap 7; setelah standardisasi nilainya 0 untuk semua subjek (tidak membawa informasi)."""
+    from .config import CLIN7, FEATURES
+    D["clin"] = D["clin"].copy()
+    for c in CLIN7:
+        if np.isnan(D["clin"][:, c]).all():
+            D["clin"][:, c] = 0.0
+            print(f"  [PERINGATAN] fitur klinis {FEATURES[c]} kosong untuk SEMUA {len(D['y'])} subjek -> diisi konstanta "
+                  "(tidak informatif). Model memakai 6 fitur klinis efektif.")
+    return D
+
+
 def load_final_dataset(name):
     """abide12_dcan (fold dari cache, sama dengan S4/S5) | abide2_dcan (src == 2, fold dibuat ulang: label + situs, seed 42)."""
     if name == "abide12_dcan":
@@ -59,6 +73,7 @@ def load_final_dataset(name):
         D = load_dcan_dataset("abide12_dcan")
         D = _subset(D, D["src"] == 2)
         D["fold"] = make_folds(D["y"], D["site"])
+        _fill_empty_clinical(D)
         print(f"Dataset abide2_dcan: N={len(D['y'])} | ASD={int(D['y'].sum())} TD={int((1 - D['y']).sum())} | "
               f"situs={len(set(D['site']))} (fold dibuat ulang)")
         return D
