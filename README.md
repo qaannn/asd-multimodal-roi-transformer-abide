@@ -1,258 +1,388 @@
-# Deteksi ASD Multimodal: Konektivitas rs-fMRI (CC200) + Fenotipik pada ABIDE I
+# Deteksi ASD Multimodal: ROI-Transformer + Fusi Klinis *Cross-Attention* pada ABIDE I dan II
 
-Repositori Tugas Akhir (S1 Informatika): membandingkan strategi fusi dua modalitas — konektivitas fungsional rs-fMRI
-(atlas Craddock CC200) dan fitur fenotipik — untuk klasifikasi *Autism Spectrum Disorder* (ASD) vs kontrol pada ABIDE I,
-dengan baseline linear dan ROI-Transformer (tanpa fusi, concat, cross-attention).
+Repositori Tugas Akhir S1 Informatika (versi **Final Sidang**). Penelitian ini mendeteksi *Autism Spectrum Disorder* (ASD)
+dari dua sumber data. Sumber pertama adalah matriks konektivitas fungsional rs-fMRI dari data ABIDE I dan II yang
+diproses dengan *pipeline* DCAN (atlas Markov 2012 + subkortikal, 205 ROI). Sumber kedua adalah tujuh variabel fenotipik
+(klinis). Model usulan adalah **ROI-Transformer** yang memperlakukan setiap ROI sebagai token. Model ini memadukan data
+klinis melalui ***cross-attention***. Pembandingnya adalah regresi logistik dan ResNet-50 beku + SVM.
 
-> **Status.** Eksperimen inti selesai (langkah 01-07 dijalankan dari repo ini; hasil utama = tanpa penanda nilai hilang).
-> Belum dikerjakan: visualisasi atensi dan evaluasi *leave-one-site-out*. Lisensi belum ditentukan. Data tidak disertakan.
+> **Status.** Seluruh eksperimen pada naskah Final Sidang selesai dijalankan:
+> - skenario utama S1–S5;
+> - analisis tambahan C-PAC;
+> - ComBat T5/T6 dan uji efek situs sisa;
+> - LOSO-1/2/3;
+> - analisis ABIDE II saja;
+> - analisis ambang dan kalibrasi.
+>
+> Data ABIDE tidak disertakan di repositori ini. Lisensi belum ditentukan.
 
-## Temuan utama (kohort 871 subjek, 5-fold berstrata label + situs)
+**Metrik.** Metrik utama adalah **akurasi pada ambang 0,5**, sesuai arahan pembimbing. Sensitivitas, F1, dan presisi
+menjadi pendukung klinis. ROC-AUC adalah metrik sekunder. AUC validasi tetap dipakai untuk *early stopping* dan
+pemilihan hiperparameter.
 
-1. **Konektivitas CC200 adalah sumber sinyal utama**: LogReg AUC 0,759 [0,725; 0,791].
-2. **Sinyal klinis yang sah hampir seluruhnya berasal dari IQ.** Tanpa penanda nilai hilang, klinis saja AUC 0,659; IQ saja 0,641;
-   umur + jenis kelamin saja ≈ acak (0,467).
-3. **Late fusion** (LogReg konektivitas + SVM klinis, rata-rata probabilitas) terbaik: AUC 0,779 [0,748; 0,810]. Keunggulannya atas
-   konektivitas saja **kecil tetapi signifikan**: ΔAUC +0,020 [0,007; 0,033], p Holm = 0,018, dan konsisten di dalam situs
-   (lebih tinggi pada 8 dari 10 situs yang dihitung). Atas klinis saja: +0,120 [0,085; 0,153].
-4. **ROI-Transformer belum menyamai baseline linear**: pada konektivitas saja 0,672 vs 0,759 (signifikan); late fusion vs deep
-   concat +0,079 [0,049; 0,110] dan vs deep cross-attention +0,094 [0,062; 0,125] (keduanya signifikan).
-5. **Fusi klinis pada model dalam belum terbukti membantu**, dan cross-attention tidak terbukti lebih baik dari concat:
-   concat − konektivitas saja +0,027 [−0,009; 0,062]; concat − cross-attention +0,014 [−0,021; 0,050] (keduanya mencakup nol).
-6. **Early fusion fitur** (PCA-50 + klinis) AUC 0,707-0,724 tidak melampaui konektivitas saja (0,762); late fusion lebih baik (0,781).
-7. **Backbone citra ImageNet beku** (ResNet-50, Swin-T) tidak membaca matriks konektivitas (AUC 0,52-0,58), dan citra `func_mean`
-   hampir tidak informatif (0,50-0,56): lihat `scripts/05` dan `scripts/legacy_func_mean`.
-8. **Recall**: baseline linear 0,65-0,66; model dalam pada ambang dari validasi sangat bervariasi antar-fold
-   (mis. cross-attention 68,0% ± 14,4); hipotesis peningkatan recall oleh fusi tidak didukung jelas.
+---
 
-Klaim berlaku untuk kohort dan protokol ini, bukan generalisasi deteksi ASD.
+## Ringkasan Hasil Akhir Eksperimen
 
-## Peringatan validitas: penanda nilai hilang membocorkan diagnosis
+Semua angka dalam persen. "Pooled OOF" berarti prediksi *out-of-fold* dari kelima lipatan digabung. Nilai dalam
+kurung siku adalah CI 95% *bootstrap* (1.000×). Uji beda akurasi memakai McNemar eksak dengan koreksi Holm di dalam
+setiap keluarga uji. Tabel lengkap tersedia di `result/tabel/final/` (lihat [`result/README.md`](result/README.md)).
 
-`EYE_STATUS_AT_SCAN` hilang pada 86 subjek di CSV (1.112 subjek), dan **85 di antaranya ASD** (satu kontrol), tersebar di 14 situs
-(di kohort 871: 14,1% pada ASD vs 0,2% pada kontrol). Penanda "nilai hilang" sebagai fitur karenanya memberi sinyal diagnosis lewat
-artefak pengumpulan data. Dampak pada kohort 871 (AUC pooled, `scripts/07`):
+### 1. Skenario utama S1–S5 (DCAN, 5-fold berstrata label + situs, seed 42)
 
-| Varian klinis | AUC klinis saja | AUC late fusion |
+| Skenario | Dataset (N, situs) | Model | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
+|---|---|---|---|---|---|---|---|
+| S1 | ABIDE I (1.027; 20) | Konektivitas + regresi logistik | **67,0 ± 3,5** | 62,6 ± 4,2 | 63,7 ± 3,7 | 64,9 ± 3,5 | 74,5 ± 3,1 |
+| S2 | ABIDE I (1.027; 20) | ResNet-50 beku + SVM | **53,3 ± 5,3** | 44,6 ± 4,2 | 47,0 ± 4,0 | 50,0 ± 6,8 | 53,8 ± 4,5 |
+| S3 | ABIDE I (1.027; 20) | ROI-Transformer + klinis (*cross-attention*) | **66,2 ± 3,1** | 64,2 ± 3,3 | 63,8 ± 2,6 | 63,5 ± 3,7 | 71,8 ± 1,9 |
+| S4 | ABIDE I + II (1.883; 36) | Konektivitas + regresi logistik | **67,9 ± 2,0** | 64,5 ± 3,8 | 64,8 ± 2,4 | 65,3 ± 2,7 | 73,7 ± 2,2 |
+| S5 | ABIDE I + II (1.883; 36) | ROI-Transformer + klinis (*cross-attention*), final | **68,2 ± 2,0** | 57,7 ± 5,9 | 62,4 ± 3,6 | 68,2 ± 2,1 | 73,6 ± 1,3 |
+
+Nilai di atas adalah rerata ± SD antarlipatan pada ambang 0,5. Pooled OOF S4 dan S5 tercantum di
+`tabel_4_13_combat_metrik.csv`.
+
+- **S1, S3, S4, dan S5 setara.** Selisih akurasinya hanya 0,3–2,0 poin. S1 vs S3: +0,76 [−1,8; 3,4], p Holm 1,000.
+  S4 vs S5: −0,30 [−2,5; 1,8], p Holm 1,000.
+- **S2 jauh tertinggal.** Selisihnya 12,9–14,9 poin (p Holm < 0,0001). Fitur citra ImageNet beku tidak dapat
+  membaca matriks konektivitas.
+- **Profil kesalahan berbeda.** S5 memiliki presisi tertinggi (68,2%) tetapi sensitivitas lebih rendah (57,7%).
+  S4 memiliki sensitivitas dan F1 tertinggi.
+
+### 2. Harmonisasi ComBat bebas kebocoran (T5, T6) dan uji efek situs sisa
+
+ComBat di-*fit* per lipatan hanya pada data latih, dengan kovariat umur dan jenis kelamin dan tanpa label diagnosis.
+Situs yang memiliki kurang dari 5 subjek latih digabung ke batch `RARE`.
+
+| Model (pooled OOF, N = 1.883) | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
+|---|---|---|---|---|---|
+| S4 regresi logistik | **67,9** [65,8; 69,9] | 64,5 | 64,8 | 65,2 | 73,6 |
+| T5 = S4 + ComBat | **66,5** [64,5; 68,7] | 63,6 | 63,6 | 63,6 | 71,4 |
+| S5 ROI-Transformer + klinis | **68,2** [66,1; 70,3] | 57,7 | 62,5 | 68,2 | 73,4 |
+| T6 = S5 + ComBat | **67,2** [65,1; 69,5] | 62,9 | 63,8 | 64,7 | 72,8 |
+
+- **ComBat tidak menaikkan akurasi.**
+  - T5 − S4 = −1,33 poin [−2,8; 0,0], p Holm 0,139.
+  - T6 − S5 = −1,01 poin [−2,5; 0,6], p Holm 0,240.
+  - Kedua selisih tidak signifikan.
+  - Pada T6, sensitivitas naik 5,2 poin [3,1; 7,6], tetapi spesifisitas turun 6,3 poin.
+- **ComBat menghapus hampir seluruh informasi situs.** Pengklasifikasi identitas situs (35 situs, N = 1.880, tanpa batch
+  `RARE`) mencapai *balanced accuracy* **39,3% → 5,1%**, sedangkan peluang acaknya 2,9%. Median η² per *edge* turun
+  dari 0,049 ke 0,005. Proporsi *edge* yang berbeda signifikan antarsitus (Bonferroni) turun dari 58,8% ke 0,05%.
+- **Kesimpulan:** efek situs bukan penghambat utama akurasi pada data ini.
+
+### 3. Generalisasi lintas situs: *Leave-One-Site-Out* (36 situs, N = 1.883)
+
+| Konfigurasi | **Akurasi** (pooled) | Sensitivitas | F1 | Presisi | AUC | Akurasi rerata 33 situs (berbobot N) ± SD antarsitus |
+|---|---|---|---|---|---|---|
+| LOSO-1 regresi logistik | **66,9** [64,7; 69,0] | 66,2 | 64,8 | 63,4 | 72,6 | 67,3 ± 7,7 |
+| LOSO-2 ROI-Transformer + klinis | **67,3** [65,1; 69,4] | 59,9 | 62,7 | 65,8 | 72,5 | 67,9 ± 8,7 |
+| LOSO-3 ROI-Transformer + klinis + ComBat | **67,8** [65,6; 70,0] | 62,1 | 63,9 | 65,8 | 71,7 | 68,1 ± 8,7 |
+
+- **Cara ComBat dipakai pada LOSO-3.** Situs uji tidak pernah terlihat saat pelatihan. Karena itu situs uji diberi
+  γ = 0 dan δ = 1, yaitu *grand mean* ditambah efek kovariat.
+- **Tidak ada perbedaan signifikan antarkonfigurasi LOSO:**
+  - LOSO-2 vs LOSO-1: +0,37 poin, p Holm 1,000.
+  - LOSO-3 vs LOSO-2: +0,48 poin, p Holm 1,000.
+- **LOSO tidak berbeda signifikan dari validasi silang 5-fold:**
+  - LOSO-1 vs S4: −0,96 poin, p Holm 0,537.
+  - LOSO-2 vs S5: −0,90 poin, p Holm 0,537.
+  - Artinya, model dapat diterapkan ke situs baru tanpa penurunan akurasi yang terdeteksi.
+- **Variasi antarsitus besar** (SD akurasi sekitar 8 poin).
+- **Situs yang tidak masuk statistik per situs.** Tiga situs tetap dihitung dalam pooled, tetapi tidak dalam rerata
+  per situs. A2_KUL_3 dan A2_NYU_2 hanya berisi ASD, sedangkan A2_UCLA_1 hanya berisi 3 subjek.
+
+### 4. Subkohort ABIDE II saja (N = 856, 16 situs)
+
+| Model, dievaluasi pada subjek ABIDE II | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
+|---|---|---|---|---|---|
+| `S4_abide2` regresi logistik (latih ABIDE II saja) | **67,3** [64,4; 70,7] | 60,5 | 62,8 | 65,2 | 72,5 |
+| `S5_abide2` ROI-Transformer + klinis (latih ABIDE II saja) | **62,4** [59,1; 65,5] | 44,9 | 52,1 | 62,1 | 66,8 |
+| S4 (latih ABIDE I + II), subjek ABIDE II | **67,9** [64,5; 71,0] | 62,3 | 63,9 | 65,5 | 72,1 |
+| S5 (latih ABIDE I + II), subjek ABIDE II | **67,8** [64,7; 70,9] | 53,1 | 60,0 | 69,0 | 71,7 |
+
+- **ROI-Transformer butuh data besar.** Bila dilatih pada ABIDE II saja, akurasinya 4,91 poin lebih rendah daripada
+  regresi logistik [−8,6; −1,4], p Holm 0,026 (signifikan).
+- **Penambahan ABIDE I menolong ROI-Transformer.** Model yang dilatih pada data gabungan naik **+5,37 poin**
+  [1,8; 9,3], p Holm 0,018 (signifikan).
+- **Regresi logistik tidak terpengaruh jumlah data.** Selisihnya +0,58 poin, p Holm 0,774.
+- **Catatan:** `S5_abide2` memakai 6 fitur klinis efektif (lihat Catatan Reproduktivitas).
+
+### 5. Kalibrasi probabilitas (*Platt scaling*) dan ambang keputusan (S5, pooled OOF, N = 1.883)
+
+Analisis ini dilakukan *post-hoc*. Semua ambang dan kalibrator dipilih per lipatan dari prediksi **validasi** saja.
+
+| Metode | **Akurasi** | Sensitivitas | F1 | Presisi | Spesifisitas | Brier | ECE (10 bin) |
+|---|---|---|---|---|---|---|---|
+| Ambang 0,5 (utama) | **68,2** | 57,7 | 62,5 | 68,2 | 77,1 | 0,215 | 0,084 |
+| Ambang validasi (sensitivitas ≥ 75%) | **66,6** | 74,0 | 67,1 | 61,3 | 60,3 | 0,215 | 0,084 |
+| Youden validasi | **66,8** | 69,4 | 65,7 | 62,4 | 64,5 | 0,215 | 0,084 |
+| Platt + 0,5 | **68,2** | 56,0 | 61,8 | 69,0 | 78,7 | 0,207 | **0,025** |
+| Isotonik + 0,5 | **66,2** | 64,4 | 63,6 | 62,9 | 67,7 | 0,211 | 0,044 |
+
+- **Menurunkan ambang menaikkan sensitivitas.** Ambang "sensitivitas ≥ 75%" menaikkan sensitivitas dari 57,7% ke 74,0%
+  (+16,3 poin). Akurasi turun 1,59 poin [−3,4; 0,3], p Holm 0,257 (tidak signifikan).
+- **Platt scaling memperbaiki kalibrasi tanpa mengubah akurasi.** ECE turun dari 0,084 ke 0,025, sedangkan akurasi
+  berubah +0,05 poin (p Holm 1,000).
+- **Isotonik dan T6.** Isotonik menurunkan akurasi 2,02 poin (p Holm 0,095). Hasil T6 tersedia di
+  `ambang_kalibrasi_metrik.csv`.
+
+---
+
+## Catatan Reproduktivitas & Keterbatasan Dataset
+
+### `HANDEDNESS_CATEGORY` kosong pada seluruh subjek ABIDE II
+
+Di dalam cache DCAN (`data_abide12_dcan.npz`), kolom `HANDEDNESS_CATEGORY` **kosong (NaN) untuk seluruh 856 subjek
+ABIDE II**. Hal ini terkonfirmasi oleh peringatan pada `result/log/final/log_tahap3.txt`. Dampaknya berbeda per analisis:
+
+| Analisis | Perlakuan nilai kosong | Dampak |
+|---|---|---|
+| S5, T6, LOSO-2, LOSO-3 (latih ABIDE I + II) | Imputasi median di-*fit* per lipatan pada data latih (`training.prep_clin_safe`). Median tersebut praktis berasal dari subjek **ABIDE I** di data latih lipatan itu. | Semua subjek ABIDE II menerima nilai yang sama. Variabel ini tidak membawa informasi lateralitas untuk ABIDE II. |
+| `S5_abide2` (latih ABIDE II saja) | Kolom kosong seluruhnya, sehingga diisi konstanta 0 (`final_eval._fill_empty_clinical`, commit `6a83cd8`) agar dimensi token klinis tetap 7. | Model memakai **6 fitur klinis efektif**. Nilainya **bukan** median ABIDE I. |
+| S3 (ABIDE I saja) | Imputasi median per lipatan seperti biasa | Tidak terdampak. |
+| S1, S2, S4, T5, LOSO-1 | Tidak memakai fitur klinis | Tidak terdampak. |
+
+- **Dugaan penyebab (belum diverifikasi).** `dcan._hand()` hanya mengenali kode teks (awalan r/l/a/m), sedangkan
+  `participants.tsv` ABIDE II kemungkinan memakai kode angka. Periksa berkas fenotipik mentah ABIDE II sebelum
+  mengutip penyebab ini.
+- **Sengaja tidak diperbaiki.** Pemetaan tidak diubah di repositori agar seluruh angka naskah Final Sidang tetap dapat
+  direproduksi. Bila diperbaiki, S5, T6, LOSO-2/3, dan `S5_abide2` harus dijalankan ulang.
+
+### Catatan reproduktivitas lain
+
+- **Pembagian data.** Lipatan dibuat dengan `make_folds`: 5-fold berstrata label + situs, seed 42, strata < 5 subjek
+  digabung per label. Lipatan S4/S5 disimpan di cache dan dipakai ulang oleh T5, T6, uji efek situs, dan analisis ambang.
+  Lipatan ABIDE II saja dibuat ulang dari subset `src == 2`.
+- **Konfigurasi ROI-Transformer: `rs03`.**
+  - Dipilih dengan *random search* pada S3 (ABIDE I) berdasarkan **AUC validasi**.
+  - Dipakai ulang tanpa *tuning* ulang untuk S5, T6, LOSO-2/3, dan `S5_abide2`.
+  - Ensemble 3 seed (0, 1, 2). 15% data latih tiap lipatan dipakai untuk *early stopping*.
+- **Kebocoran data dicegah.** Imputasi, standardisasi, ComBat, kalibrator, dan ambang semuanya di-*fit* hanya pada data
+  latih atau validasi lipatan.
+- **Prediksi validasi S5 direkonstruksi** dari checkpoint `ckpt/S5_f*_s*.pth` dan dicocokkan dengan `oof_S5.npz`.
+  Program berhenti dengan galat bila selisihnya > 0,002.
+- **Determinisme GPU tidak dijamin.** Pelatihan ulang di GPU lain dapat menggeser angka model dalam beberapa
+  persepuluh poin. CSV di `result/` adalah keluaran resmi yang dikutip naskah.
+- **Analisis C-PAC tidak sebanding langsung dengan S1–S5.** *Pipeline* (C-PAC) dan atlasnya (CC200) berbeda.
+
+### Keterbatasan lain
+
+- **Satu kali pembagian 5-fold** tanpa validasi silang berulang. Sebagai gantinya, LOSO dilaporkan sebagai uji
+  generalisasi.
+- **`rs03` dipilih pada ABIDE I** dan tidak di-*tuning* ulang untuk data gabungan atau ABIDE II.
+- **Ambang dan kalibrasi ditentukan post-hoc** dan belum diuji pada kohort eksternal.
+- **Sinyal klinis pada data C-PAC hampir seluruhnya berasal dari IQ.** Penanda nilai hilang membocorkan diagnosis
+  (lihat analisis tambahan C-PAC).
+- **Atensi model belum diinterpretasi.**
+
+---
+
+## Kohort
+
+| Tahap | ABIDE I | ABIDE II |
+|---|---|---|
+| Subjek ASD/kontrol berfenotipik | 1.112 | 1.007 |
+| Tidak tersedia di DCAN | 20 | 37 |
+| Tanpa deret waktu atlas Markov | 3 | 40 |
+| Sisa data < 120 detik setelah *censoring* gerakan (FD ≤ 0,3 mm) | 62 | 74 |
+| **Dipakai (ASD / kontrol)** | **1.027 (475 / 552)** | **856 (390 / 466)** |
+| Situs | 20 | 16 |
+
+Gabungan: N = 1.883 (865 ASD / 1.018 kontrol), 36 situs, 205 ROI. Kohort analisis tambahan C-PAC: N = 871 (ABIDE I,
+CC200, 20 situs).
+
+## Struktur repositori
+
+```
+.
+├── README.md  requirements.txt  requirements-colab.txt  .gitignore
+├── src/
+│   ├── config.py         # path (variabel lingkungan), konstanta, hiperparameter dasar, flag penanda hilang
+│   ├── data.py           # pembersihan fenotipik, koreksi umur, fold berstrata, cache C-PAC
+│   ├── dcan.py           # ABIDE I+II (DCAN): unduh S3, QC gerakan, korelasi, fenotipik ABIDE II
+│   ├── models.py         # ROITokenizer, ClinicalTokenizer, CrossAttentionBlock, ROIFusionNet
+│   ├── training.py       # 5-fold, early stopping, ensemble seed, random search
+│   ├── baselines.py      # baseline linear + prediksi out-of-fold (ComBat opsional)
+│   ├── harmonize.py      # ComBat anti-kebocoran (fit pada data latih; situs tak terlihat -> grand mean)
+│   ├── resnet_baseline.py# ResNet-50 beku + SVM (S2)
+│   ├── scenarios.py      # definisi & runner skenario S1-S5 + analisis tambahan
+│   ├── report.py         # kompilasi ringkasan skenario + uji akurasi berpasangan
+│   ├── final_eval.py     # tahap akhir: ComBat T5/T6, LOSO, efek situs, ABIDE II saja, ambang/kalibrasi
+│   ├── final_report.py   # tahap akhir: kompilasi CSV + gambar Bab 4
+│   ├── stats.py          # AUC + CI bootstrap, McNemar exact + Holm, selisih berpasangan
+│   ├── site_eval.py      # evaluasi per situs dari prediksi out-of-fold
+│   └── tables.py         # tabel kohort / demografi / data hilang / per situs
+├── scripts/              # langkah 00-12 (lihat tabel di bawah) + legacy_func_mean/ (arsip)
+├── notebooks/
+│   ├── 00_colab_runner.ipynb        # langkah 00-09
+│   └── 01_colab_tahap_akhir.ipynb   # langkah 10-12
+└── result/               # tabel CSV, gambar, dan log keluaran resmi (lihat result/README.md)
+```
+
+## Data dan lingkungan
+
+Data tidak didistribusikan karena ukurannya besar dan terikat syarat penggunaan ABIDE. Kebutuhan data:
+
+1. **DCAN (S1–S5 dan tahap akhir).** Deret waktu ABIDE I+II DCAN diunduh dari S3 oleh `scripts/00` ke
+   `ASD_DCAN_DIR`. Matriks konektivitas dan fenotipik disimpan ke `ASD_DATA_DIR/cache/data_abide12_dcan.npz`.
+2. **C-PAC (analisis tambahan).** CSV fenotipik `Phenotypic_V1_0b_preprocessed1.csv` (pemisah `;`) diletakkan di
+   `ASD_DATA_DIR`. Konektivitas CC200 diunduh oleh `scripts/01` lewat `nilearn.datasets.fetch_abide_pcp`
+   (`cpac`, *band-pass*, tanpa GSR, `quality_checked=True`) ke `ASD_DATA_DIR/cache/data_v2.npz`.
+
+Variabel lingkungan (lihat `src/config.py`):
+
+| Variabel | Isi |
+|---|---|
+| `ASD_DATA_DIR` | Data dan cache |
+| `ASD_RESULT_DIR` | Keluaran; default `result/` |
+| `ASD_DCAN_DIR` | Unduhan mentah DCAN |
+| `ASD_DCAN_ATLAS` | Atlas DCAN; default `Markov2012FreeSurferSubcortical` |
+| `ASD_DCAN_MIN_SECONDS` | Sisa detik minimal; default 120 |
+| `ASD_ABIDE_DIR` | Cache unduhan nilearn |
+| `ASD_MISSING_INDICATORS` | Penanda nilai hilang; default `0` (mati) |
+
+Instalasi:
+- Lokal: `pip install -r requirements.txt`.
+- Colab: `pip install -r requirements-colab.txt -c constraints.txt`. Lihat notebook.
+
+## Cara menjalankan (langkah 00–12)
+
+Di Colab, gunakan `notebooks/00_colab_runner.ipynb` untuk langkah 00–09 dan `notebooks/01_colab_tahap_akhir.ipynb`
+untuk langkah 10–12. Setelah mengganti runtime, jalankan ulang semua sel dari atas: *mount* Drive, *clone*,
+`pip install`, lalu `%env`.
+
+| Langkah | Skrip | Keluaran utama | Perangkat |
+|---|---|---|---|
+| 00 | `00_build_dcan_dataset.py` | `cache/data_abide12_dcan.npz`, `dcan_inclusion_log.csv` | CPU, jaringan |
+| 01 | `01_prepare_data_and_tables.py` | cache C-PAC + tabel kohort/demografi/data hilang | CPU |
+| 02 | `02_baseline_linear.py` | baseline linear C-PAC | CPU |
+| 03 | `03_train_deep.py` | ROI-Transformer C-PAC (none/concat/cross) | GPU |
+| 04 | `04_significance_tests.py` | uji berpasangan C-PAC | CPU |
+| 05 | `05_diagnostic_frozen_backbones.py` | diagnostik backbone beku (arsip) | GPU |
+| 06 | `06_per_site_evaluation.py` | AUC dalam situs C-PAC | CPU |
+| 07 | `07_clinical_ablation.py` | ablasi fitur klinis / penanda hilang | CPU |
+| 08 | `08_run_scenarios.py` | skenario S1–S5 (`oof_S*.npz`, `config_S3.json`, checkpoint S5) | GPU (S2, S3, S5) |
+| 09 | `09_compile_scenarios.py` | `skenario_ringkasan.csv`, `skenario_uji_akurasi.csv` | CPU |
+| 10 | `10_run_loso.py` | LOSO-1/2/3 | CPU / GPU |
+| 11 | `11_run_final.py` | T5, T6, efek situs, prediksi validasi S5, ABIDE II saja | CPU / GPU |
+| 12 | `12_compile_final.py` | `tabel/final/*.csv`, `figure/final/*.png` | CPU |
+
+```bash
+# --- Data DCAN (ABIDE I + II) ---
+python scripts/00_build_dcan_dataset.py --inspect      # periksa kolom ABIDE II & nama berkas S3
+python scripts/00_build_dcan_dataset.py                # bangun cache penuh (uji kecil: --limit 5)
+python scripts/00_build_dcan_dataset.py --check        # periksa keselarasan cache
+
+# --- Analisis tambahan ABIDE I C-PAC ---
+python scripts/01_prepare_data_and_tables.py
+python scripts/02_baseline_linear.py
+python scripts/03_train_deep.py                        # GPU (T4), ±35-60 menit
+python scripts/04_significance_tests.py
+python scripts/06_per_site_evaluation.py
+python scripts/07_clinical_ablation.py
+
+# --- Skenario utama S1-S5 ---
+python scripts/08_run_scenarios.py --id S1 S2 S3
+python scripts/08_run_scenarios.py --id S4 S5
+python scripts/09_compile_scenarios.py
+
+# --- Tahap akhir (prasyarat: cache DCAN, oof_S4.npz, oof_S5.npz, config_S3.json, 15 checkpoint S5) ---
+python scripts/11_run_final.py --t5 --site-effect      # Tahap 1, CPU
+python scripts/11_run_final.py --t6                    # Tahap 1, GPU (5 fold x 3 seed)
+python scripts/11_run_final.py --s5-val                # Tahap 1; bila checkpoint tidak cocok: --rerun-s5
+python scripts/10_run_loso.py --config 1               # Tahap 2, CPU
+python scripts/10_run_loso.py --config 2               # Tahap 2, GPU (36 situs x 3 seed)
+python scripts/10_run_loso.py --config 3               # Tahap 2, GPU + ComBat
+python scripts/11_run_final.py --s4-abide2 --s5-abide2 # Tahap 3
+python scripts/12_compile_final.py                     # kompilasi; aman diulang, bagian yang belum ada dilewati
+```
+
+Catatan eksekusi:
+- **Hasil tersimpan per unit.** Langkah 10–11 menyimpan hasil per unit (lipatan/situs × seed) di `metrics/final/parts/`.
+  Bila sesi putus, jalankan ulang perintah yang sama; unit yang sudah selesai akan dilewati.
+- **Uji cepat.** `--smoke` (2 epoch) hanya untuk memastikan kode berjalan. Hasilnya **bukan** untuk laporan. Gunakan
+  `ASD_RESULT_DIR` terpisah.
+- **Skrip yang dipakai naskah untuk ComBat.** `08_run_scenarios.py --supp` juga mempunyai varian T5/T6, tetapi angka
+  ComBat di naskah berasal dari `11_run_final.py`. Versi ini mengecualikan subjek validasi saat *fit* ComBat dan
+  menghitung uji berpasangan.
+
+## Protokol evaluasi (anti-kebocoran)
+
+- **Lipatan.** 5-fold berstrata label + situs (seed 42); semua model memakai lipatan yang sama.
+- **Validasi.** Di setiap lipatan latih, 15% data menjadi validasi untuk *early stopping* (AUC validasi).
+- **Pra-proses klinis.** Imputasi median dan *scaler* hanya di-*fit* pada data latih. Penanda nilai hilang **mati**.
+- **ComBat.** Di-*fit* hanya pada data latih efektif, dengan kovariat umur dan jenis kelamin dan tanpa diagnosis.
+  Situs yang tidak terlihat (LOSO-3) diberi γ = 0 dan δ = 1.
+- **Hiperparameter.** Dipilih lewat *random search* berdasarkan AUC validasi, bukan data uji.
+- **Statistik.**
+  - Metrik dihitung dari pooled OOF dengan CI 95% *bootstrap* 1.000×.
+  - Selisih berpasangan memakai *bootstrap* berpasangan.
+  - Akurasi diuji dengan McNemar eksak, lalu dikoreksi Holm di dalam setiap keluarga uji.
+  - Situs "kecil" (N < 20 atau kelas minoritas < 5) dikeluarkan dari statistik per situs.
+
+---
+
+## Analisis tambahan: ABIDE I C-PAC (CC200, N = 871; langkah 01–07)
+
+Analisis ini dijalankan lebih awal dan menjawab pertanyaan strategi fusi serta kontribusi klinis. Angkanya **tidak
+sebanding langsung** dengan S1–S5 karena *pipeline* dan atlasnya berbeda.
+
+**Peringatan validitas: penanda nilai hilang membocorkan diagnosis.** `EYE_STATUS_AT_SCAN` hilang pada 86 subjek CSV,
+dan 85 di antaranya ASD. Karena itu, penanda "nilai hilang" memberi sinyal diagnosis lewat artefak pengumpulan data.
+Pengaturan default sekarang **tanpa penanda hilang**. Hasil run 1 (dengan penanda) disimpan di
+`result/tabel/run1_dengan_penanda_hilang/`.
+
+| Varian klinis | AUC klinis saja | AUC *late fusion* |
 |---|---|---|
 | (konektivitas saja, pembanding) | — | 0,759 |
-| A. 7 fitur + penanda hilang (run 1; **tidak dipakai**) | 0,737 | 0,810 |
+| A. 7 fitur + penanda hilang (run 1; tidak dipakai) | 0,737 | 0,810 |
 | **B. 7 fitur tanpa penanda hilang (hasil utama)** | **0,659** | **0,779** |
 | C. 6 fitur tanpa EYE + penanda hilang | 0,681 | 0,787 |
 | D. 6 fitur tanpa EYE, tanpa penanda hilang | 0,660 | 0,779 |
 | E. IQ saja | 0,641 | 0,776 |
 | F. umur + jenis kelamin saja | 0,467 | 0,754 |
 
-Keunggulan late fusion atas konektivitas saja turun dari +0,050 (run 1) menjadi +0,020 setelah artefak dihilangkan. Pengaturan
-default kini **tanpa penanda hilang** (`ASD_MISSING_INDICATORS=0`; `=1` hanya untuk analisis sensitivitas). Hasil run 1 disimpan di
-`result/tabel/run1_dengan_penanda_hilang/`. Penambahan umur + jenis kelamin saja pada konektivitas menurunkan AUC (0,754 < 0,759):
-fitur tak informatif menambah derau.
-
-## Kohort
-
-ABIDE I fenotipe 1.112 (539 ASD / 573 kontrol) -> 1.035 (FILE_ID tersedia) -> **871** (403 ASD / 468 kontrol; 20 situs) di ABIDE PCP
-(C-PAC, `quality_checked=True`). Alasan pengeluaran tahap 2 disimpulkan dari parameter unduhan; verifikasi sebelum dikutip.
-
-| Variabel | ASD | Kontrol | p |
-|---|---|---|---|
-| Umur (tahun) | 17,1 ± 8,0 | 16,8 ± 7,2 | 0,663 |
-| Full-scale IQ | 105,8 ± 17,1 | 111,1 ± 12,1 | <0,001 |
-| Verbal IQ | 104,9 ± 18,1 | 111,6 ± 13,1 | <0,001 |
-| Performance IQ | 105,7 ± 17,3 | 107,9 ± 13,0 | 0,052 |
-| Laki-laki / perempuan | 349 / 54 | 378 / 90 | 0,027 |
-| Tangan kanan / non-kanan | 231 / 39 | 300 / 28 | 0,032 |
-| Mata terbuka / tertutup | 237 / 109 | 320 / 147 | 1,000 |
-
-Data hilang: handedness 31,3%, VIQ 17,2%, PIQ 15,6%, FIQ 6,9%, eye status 6,7%, BMI 90,7% (BMI dibuang). Tabel lengkap dan per situs:
-`result/tabel/`.
-
-## Struktur repositori
-
-```
-.
-├── README.md  requirements.txt  .gitignore
-├── src/
-│   ├── config.py       # path, konstanta, hiperparameter dasar, flag penanda hilang
-│   ├── data.py         # pembersihan fenotipik, koreksi umur, penggabungan, fold, cache
-│   ├── models.py       # ROITokenizer, ClinicalTokenizer, CrossAttentionBlock, ROIFusionNet
-│   ├── training.py     # 5-fold, early stopping, ensemble seed, ambang dari validasi, random search
-│   ├── baselines.py    # baseline linear + prediksi out-of-fold (ukuran ROI dinamis, ComBat opsional)
-│   ├── dcan.py         # ABIDE I+II (DCAN): unduh S3, QC gerakan, korelasi, fenotipik ABIDE II
-│   ├── harmonize.py    # ComBat anti-kebocoran (dipelajari dari data latih)
-│   ├── resnet_baseline.py  # ResNet-50 beku + SVM (baseline DL lama)
-│   ├── scenarios.py    # definisi & runner 5 skenario + analisis tambahan
-│   ├── report.py       # kompilasi ringkasan (akurasi diutamakan) + uji akurasi berpasangan
-│   ├── stats.py        # AUC + CI bootstrap, McNemar exact + Holm, selisih AUC berpasangan
-│   ├── site_eval.py    # evaluasi per situs dari prediksi out-of-fold
-│   └── tables.py       # tabel kohort / demografi / data hilang / per situs
-├── scripts/
-│   ├── 00_build_dcan_dataset.py          # (skenario S1-S5) bangun dataset ABIDE I+II DCAN
-│   ├── 01_prepare_data_and_tables.py
-│   ├── 02_baseline_linear.py
-│   ├── 03_train_deep.py                  # butuh GPU
-│   ├── 04_significance_tests.py
-│   ├── 05_diagnostic_frozen_backbones.py # diagnostik (arsip)
-│   ├── 06_per_site_evaluation.py         # AUC dalam-situs (tanpa pelatihan baru)
-│   ├── 07_clinical_ablation.py           # ablasi fitur klinis / penanda hilang
-│   ├── 08_run_scenarios.py               # jalankan skenario S1-S5 / analisis tambahan
-│   ├── 09_compile_scenarios.py           # ringkasan CSV + uji akurasi untuk BAB 4
-│   └── legacy_func_mean/                 # eksplorasi awal citra func_mean (arsip)
-├── notebooks/00_colab_runner.ipynb
-└── result/{tabel,metrics,figure}/
-```
-
-## Rencana lima skenario resmi (ABIDE I + II, DCAN) — belum dijalankan
-
-Batasan dosen: maksimal 5 skenario utama; **akurasi** metrik utama (ambang 0,5 untuk semua skenario; AUC sekunder). Variasi lain
-(klinis saja, late fusion linear, ablasi, ComBat) = analisis tambahan, bukan skenario.
-
-| # | Dataset | Model |
-|---|---|---|
-| S1 | ABIDE I (DCAN) | Konektivitas fMRI + LogReg (baseline ML monomodal) |
-| S2 | ABIDE I (DCAN) | ResNet-50 beku + SVM pada konektivitas (baseline DL lama) |
-| S3 | ABIDE I (DCAN) | ROI-Transformer + klinis, cross-attention (model baru) |
-| S4 | ABIDE I + II (DCAN) | Konektivitas fMRI + LogReg (baseline pada data gabungan) |
-| S5 | ABIDE I + II (DCAN) | ROI-Transformer + klinis, cross-attention (final; checkpoint `.pth` disimpan) |
-
-```
-python scripts/00_build_dcan_dataset.py --inspect   # periksa kolom ABIDE II & nama berkas S3 DULU
-python scripts/00_build_dcan_dataset.py --limit 5   # uji coba kecil
-python scripts/00_build_dcan_dataset.py             # penuh
-python scripts/08_run_scenarios.py --id S1 S2 S3
-python scripts/08_run_scenarios.py --id S4 S5
-python scripts/08_run_scenarios.py --supp T1 T2 T3 T4 --supp-dataset abide1_dcan     # analisis tambahan
-python scripts/08_run_scenarios.py --supp T2 T5 T6 --supp-dataset abide12_dcan       # termasuk ComBat
-python scripts/09_compile_scenarios.py             # -> result/tabel/skenario_ringkasan.csv (+ _bab4.md, uji akurasi)
-```
-Catatan: pipeline DCAN berbeda dari C-PAC (hasil utama di atas), sehingga angka skenario ini tidak sebanding langsung dengan tabel hasil
-di atas. ComBat dipelajari hanya dari data latih tiap fold dan tanpa label. Jalur S3/nama berkas DCAN dan kolom fenotipik ABIDE II
-belum diuji terhadap server sesungguhnya (verifikasi dengan `--inspect`).
-
-## Pemecahan masalah (skenario DCAN)
-
-- **`IndexError: boolean index did not match ...` / `Cache dataset TIDAK sejajar`**: cache dibuat dengan versi lama builder yang menggandakan baris fenotipik
-  ABIDE II ber-SUB_ID ganda (matriks `M` lebih sedikit daripada `y`). **Jangan memotong array secara manual** (label ABIDE II akan bergeser dan hasil menjadi salah
-  tanpa error). Hapus `data_abide12_dcan*.npz` dan `feats_resnet_*.npy` lama di `cache/`, lalu jalankan ulang `scripts/00_build_dcan_dataset.py` dan
-  `scripts/00_build_dcan_dataset.py --check`.
-- `participants.tsv` 404 untuk beberapa situs ABIDE II: subjek situs itu tidak punya fenotipik sehingga dikeluarkan (dicatat di `dcan_inclusion_log.csv`).
-- Setelah mengganti jenis runtime Colab, jalankan ulang semua sel dari atas (mount Drive, clone, `pip install`, `%env`). Selalu `%cd /content` sebelum `git clone`.
-
-## Data
-
-Data tidak didistribusikan di repo ini (ukuran dan syarat penggunaan ABIDE). Dibutuhkan:
-1. **CSV fenotipik** `Phenotypic_V1_0b_preprocessed1.csv` (pemisah `;`) di `ASD_DATA_DIR`.
-2. **Konektivitas CC200** diunduh otomatis oleh `scripts/01` lewat `nilearn.datasets.fetch_abide_pcp`
-   (`pipeline='cpac'`, `band_pass_filtering=True`, `global_signal_regression=False`, `quality_checked=True`) lalu di-cache ke
-   `ASD_DATA_DIR/cache/data_v2.npz`.
-
-Variabel lingkungan: `ASD_DATA_DIR`, `ASD_RESULT_DIR`, `ASD_ABIDE_DIR`, `ASD_MISSING_INDICATORS` (lihat `src/config.py`).
-
-## Cara menjalankan (Colab)
-
-Gunakan `notebooks/00_colab_runner.ipynb`. Setelah mengganti runtime, jalankan ulang semua sel dari atas (mount Drive dulu).
-```
-# Colab: pip install -r requirements-colab.txt -c constraints.txt (lihat notebook). Lokal: pip install -r requirements.txt
-python scripts/01_prepare_data_and_tables.py
-python scripts/02_baseline_linear.py
-python scripts/03_train_deep.py                # GPU (T4); ±35-60 menit
-python scripts/04_significance_tests.py
-python scripts/06_per_site_evaluation.py
-python scripts/07_clinical_ablation.py
-```
-Skrip 03 berhenti bila tidak ada GPU. Langkah 06 membutuhkan keluaran 02, 03 (prediksi out-of-fold) di `ASD_RESULT_DIR/metrics`.
-
-## Protokol evaluasi (anti-kebocoran)
-
-- 5-fold berstrata label + situs (seed 42); fold sama untuk semua model.
-- Dalam tiap training fold, 15% untuk early stopping (val AUC); imputasi median dan scaler klinis di-fit hanya pada data latih.
-  Penanda nilai hilang **mati** (lihat peringatan validitas).
-- Konfigurasi model dalam dipilih lewat random search (20 konfigurasi per varian, konfigurasi sama untuk semua varian) berdasarkan
-  **val AUC**, bukan AUC tes. Terpilih: none = rs05, concat = rs13, cross = rs14. Baseline linear tidak dituning.
-- Ensemble 3 seed per fold; ambang keputusan dari validasi (Youden).
-- Perbandingan model memakai prediksi out-of-fold: McNemar exact + Holm, dan selisih AUC bootstrap berpasangan (1000 resampel;
-  interval bootstrap tidak dikoreksi untuk perbandingan ganda).
-
-## Hasil
-
-**Baseline linear (rata-rata ± SD antar-fold)**
-
-| Model | Akurasi | Recall | Presisi | F1 | AUC |
-|---|---|---|---|---|---|
-| Mayoritas | 0,537 | 0,000 | 0,000 | 0,000 | 0,500 |
-| Situs saja | 0,564 | 0,469 | 0,534 | 0,498 | 0,582 ± 0,011 |
-| Klinis 7 fitur (SVM) | 0,621 | 0,518 | 0,608 | 0,559 | 0,659 ± 0,029 |
-| Konektivitas CC200 (LogReg) | 0,697 | 0,657 | 0,679 | 0,667 | 0,762 ± 0,031 |
-| Konektivitas PCA-50 (SVM) | 0,654 | 0,630 | 0,626 | 0,628 | 0,708 ± 0,017 |
-| Early fusion PCA-50 + klinis (w=1) | 0,658 | 0,560 | 0,653 | 0,602 | 0,724 ± 0,036 |
-| Early fusion PCA-50 + klinis (w=3) | 0,643 | 0,540 | 0,636 | 0,583 | 0,707 ± 0,027 |
-| **Late fusion (LogReg + SVM)** | **0,729** | **0,652** | **0,733** | **0,689** | **0,781 ± 0,029** |
-
-**ROI-Transformer (ensemble 3 seed; rata-rata ± SD antar-fold)**
-
-| Varian | Val AUC | Test AUC | Akurasi (0,5) | Recall (0,5) | Recall (ambang val) |
-|---|---|---|---|---|---|
-| none (konektivitas saja) | 69,7% ± 3,7 | 68,9% ± 2,5 | 64,4% ± 1,5 | 58,1% ± 11,0 | 54,9% ± 18,0 |
-| concat | 76,8% ± 2,9 | 70,9% ± 1,4 | 66,1% ± 2,8 | 49,5% ± 14,8 | 55,7% ± 10,7 |
-| cross-attention | 72,2% ± 3,2 | 69,9% ± 3,4 | 65,2% ± 2,3 | 66,6% ± 15,7 | 68,0% ± 14,4 |
-
-**Prediksi out-of-fold digabung (N = 871)**
-
-| Model | AUC [CI 95%] | Akurasi | Recall | Presisi |
+| Model (pooled OOF, N = 871) | Akurasi | Sensitivitas | Presisi | AUC [CI 95%] |
 |---|---|---|---|---|
-| Klinis saja (SVM) | 0,659 [0,622; 0,696] | 0,622 | 0,506 | 0,611 |
-| Konektivitas saja (LogReg) | 0,759 [0,725; 0,791] | 0,697 | 0,658 | 0,678 |
-| Late fusion (LogReg + SVM) | 0,779 [0,748; 0,810] | 0,729 | 0,653 | 0,733 |
-| ROI-Transformer (konektivitas saja) | 0,672 [0,636; 0,707] | 0,618 | 0,551 | 0,594 |
-| ROI-Transformer + klinis (concat) | 0,699 [0,666; 0,733] | 0,646 | 0,558 | 0,634 |
-| ROI-Transformer + klinis (cross-attention) | 0,685 [0,650; 0,722] | 0,629 | 0,677 | 0,586 |
+| Klinis saja (SVM) | 0,622 | 0,506 | 0,611 | 0,659 [0,622; 0,696] |
+| Konektivitas saja (LogReg) | 0,697 | 0,658 | 0,678 | 0,759 [0,725; 0,791] |
+| *Late fusion* (LogReg + SVM) | 0,729 | 0,653 | 0,733 | 0,779 [0,748; 0,810] |
+| ROI-Transformer (konektivitas saja) | 0,618 | 0,551 | 0,594 | 0,672 [0,636; 0,707] |
+| ROI-Transformer + klinis (concat) | 0,646 | 0,558 | 0,634 | 0,699 [0,666; 0,733] |
+| ROI-Transformer + klinis (*cross-attention*) | 0,629 | 0,677 | 0,586 | 0,685 [0,650; 0,722] |
 
-**Perbandingan berpasangan**
+Temuan utama C-PAC:
+- **Late fusion unggul tipis atas konektivitas saja.** ΔAUC +0,020 [0,007; 0,033], p Holm 0,018. Keunggulan ini
+  konsisten pada 8 dari 10 situs yang memenuhi syarat.
+- **Sinyal klinis yang sah hampir seluruhnya berasal dari IQ.**
+- **Fusi klinis pada model dalam belum terbukti membantu.**
+  - concat − konektivitas saja: +0,027 [−0,009; 0,062].
+  - concat − *cross-attention*: +0,014 [−0,021; 0,050].
+- **Backbone ImageNet beku tidak membaca matriks konektivitas** (AUC 0,52–0,58).
 
-| A vs B | ΔAUC (A − B) [CI 95%] | p Holm (McNemar) | Signifikan |
-|---|---|---|---|
-| Late fusion vs konektivitas saja | +0,020 [0,007; 0,033] | 0,018 | Ya |
-| Late fusion vs klinis saja | +0,120 [0,085; 0,153] | <0,0001 | Ya |
-| Late fusion vs deep concat | +0,079 [0,049; 0,110] | <0,0001 | Ya |
-| Late fusion vs deep cross-attention | +0,094 [0,062; 0,125] | <0,0001 | Ya |
-| Konektivitas LogReg vs ROI-Transformer (konek. saja) | +0,087 [0,058; 0,119] | <0,0001 | Ya |
-| ROI-Transformer (konek. saja) vs + concat | −0,027 [−0,062; 0,009] | 0,284 | Tidak |
-| Deep concat vs deep cross-attention | +0,014 [−0,021; 0,050] | 0,390 | Tidak |
+Tabel lengkap: `result/tabel/`.
 
-p Holm berasal dari McNemar pada akurasi di ambang masing-masing model; ΔAUC memakai bootstrap berpasangan.
+**Catatan data C-PAC.**
+- `AGE_AT_SCAN` USM dan STANFORD tersimpan ×10 di CSV. `fix_age()` membagi nilai > 64 dengan 10.
+- BMI dibuang karena hilang ±91%.
+- *Handedness* dibuat biner (kanan / non-kanan).
 
-**AUC dalam-situs** (prediksi out-of-fold; hanya situs dengan N ≥ 30 dan kelas minoritas ≥ 8: 10 dari 20 situs)
+## Pemecahan masalah
 
-| Model | AUC pooled | AUC dalam-situs (berbobot N) | rata-rata ± SD antar-situs |
-|---|---|---|---|
-| Klinis saja | 0,659 | 0,647 | 0,634 ± 0,076 |
-| Konektivitas saja | 0,759 | 0,756 | 0,739 ± 0,073 |
-| **Late fusion** | **0,779** | **0,780** | **0,766 ± 0,067** |
-| ROI-Transformer (konek. saja) | 0,672 | 0,668 | 0,663 ± 0,085 |
-| ROI-Transformer + concat | 0,699 | 0,702 | 0,684 ± 0,076 |
-| ROI-Transformer + cross-attention | 0,685 | 0,690 | 0,684 ± 0,067 |
-
-AUC dalam-situs hampir sama dengan AUC pooled, sehingga hasil tidak tampak berasal dari perbedaan proporsi ASD antar-situs.
-Late fusion lebih tinggi dari konektivitas saja pada 8 dari 10 situs (Wilcoxon indikatif p = 0,0098; daya rendah dan tidak dikoreksi).
-Tabel per situs: `result/tabel/situs_auc.csv`.
-
-## Catatan data
-
-- **Koreksi umur.** `AGE_AT_SCAN` pada USM dan STANFORD terkalikan 10 di CSV yang dipakai (mis. 502,2 untuk 50,2 tahun); `fix_age()`
-  membagi nilai > 64 dengan 10 (hasil: USM 8,8-50,2; STANFORD 7,5-12,9, sesuai rentang terpublikasi). Verifikasi terhadap CSV ABIDE asli.
-- **BMI dibuang** (hilang ±91%); handedness dibuat biner (kanan / non-kanan).
-- Pengeluaran subjek dicatat pada `tabel_alur_kohort.csv`.
-
-## Keterbatasan
-
-Satu pembagian fold (tanpa validasi silang berulang); tanpa evaluasi *leave-one-site-out* (evaluasi per situs memakai model yang dilatih
-dengan semua situs); hanya 10 dari 20 situs yang memenuhi syarat AUC dalam-situs; satu atlas (CC200); baseline linear tidak dituning
-sedangkan model dalam dituning; keunggulan late fusion atas konektivitas saja kecil (+0,020); sinyal klinis hampir seluruhnya IQ, yang
-sendiri berbeda antar-kelompok dan dapat dipengaruhi cara rekrutmen; atensi belum diinterpretasi; kohort ±870 subjek sehingga model
-dalam dari nol rentan overfitting; hasil per-fold model dalam bervariasi.
+- **`Cache dataset TIDAK sejajar` / `IndexError: boolean index did not match`.** Cache dibuat oleh *builder* versi lama.
+  **Jangan memotong array secara manual** karena label akan bergeser. Hapus `data_abide12_dcan*.npz` dan
+  `feats_resnet_*.npy` di `cache/`, lalu jalankan ulang `scripts/00_build_dcan_dataset.py` dan
+  `scripts/00_build_dcan_dataset.py --check`.
+- **`RuntimeError: The size of tensor a (6) must match ... (7)` pada `--s5-abide2`.** Kode yang dipakai masih versi
+  sebelum commit `6a83cd8`. Tarik versi terbaru.
+- **`participants.tsv` 404 untuk beberapa situs ABIDE II.** Subjek dari situs tersebut dikeluarkan dan dicatat di
+  `dcan_inclusion_log.csv`.
+- **`checkpoint tidak ada/tidak cocok` pada `--s5-val`.** Ganti dengan `--rerun-s5`.
 
 ## Rujukan (periksa ulang detail sebelum dikutip)
 
-- Di Martino dkk., 2014 — ABIDE (*Molecular Psychiatry*).
-- Craddock dkk., 2013 — Preprocessed Connectomes Project; Craddock dkk., 2012 — atlas CC200 (*Human Brain Mapping*).
-- Abraham dkk., 2014 — nilearn (*Frontiers in Neuroinformatics*).
-- Kan dkk., 2022 — Brain Network Transformer (NeurIPS), sebagai rujukan pendekatan ROI sebagai token.
+- Di Martino dkk., 2014; 2017 — ABIDE I dan ABIDE II.
+- Feczko dkk. — ABCD-HCP / DCAN *pipeline*; Craddock dkk., 2012; 2013 — CC200 dan Preprocessed Connectomes Project.
+- Johnson dkk., 2007 — ComBat; Fortin dkk., 2017/2018 — ComBat untuk data neuroimaging.
+- Kan dkk., 2022 — Brain Network Transformer (NeurIPS).
+- Platt, 1999; Guo dkk., 2017 — kalibrasi probabilitas.

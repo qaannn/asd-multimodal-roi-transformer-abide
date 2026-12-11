@@ -1,0 +1,52 @@
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+
+===== T5: S4 + ComBat per fold (LogReg) =====
+  [T5] unit 0 (1/5) N uji=377 selesai | 7 dtk
+  [T5] unit 1 (2/5) N uji=377 selesai | 9 dtk
+  [T5] unit 2 (3/5) N uji=377 selesai | 7 dtk
+  [T5] unit 3 (4/5) N uji=376 selesai | 8 dtk
+  [T5] unit 4 (5/5) N uji=376 selesai | 8 dtk
+[T5] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_T5.npz
+        Akurasi 66.5% | Sens 63.6% | F1 63.6% | Presisi 63.6% | AUC 71.4%
+
+===== Uji efek situs sisa (pengklasifikasi identitas situs) =====
+  [efek situs] fold 0: Sebelum ComBat: BA 0.390 | Sesudah ComBat: BA 0.052
+  [efek situs] fold 1: Sebelum ComBat: BA 0.397 | Sesudah ComBat: BA 0.047
+  [efek situs] fold 2: Sebelum ComBat: BA 0.381 | Sesudah ComBat: BA 0.046
+  [efek situs] fold 3: Sebelum ComBat: BA 0.353 | Sesudah ComBat: BA 0.050
+  [efek situs] fold 4: Sebelum ComBat: BA 0.444 | Sesudah ComBat: BA 0.060
+               Akurasi_seimbang        Peluang     
+                           mean    std    mean  std
+Kondisi                                            
+Sebelum ComBat            0.393  0.033   0.029  0.0
+Sesudah ComBat            0.051  0.006   0.029  0.0
+       Kondisi    N  Situs  Median_eta2  Rerata_eta2  Persen_edge_signifikan_Bonferroni
+Sebelum ComBat 1880     35       0.0494       0.0572                            58.7996
+Sesudah ComBat 1880     35       0.0047       0.0060                             0.0526
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+
+===== T6: S5 + ComBat per fold (ROI-Transformer rs03, ensemble seed) =====
+[T6] konfigurasi rs03 | fusi=cross | ComBat=True (grand mean situs baru=False) | 5 unit x 3 seed | lr=7.76e-04 d_model=32
+  [T6] unit 0 (1/5) seed 0: val AUC 0.714 @ep 14 | 13 dtk
+  [T6] unit 0 (1/5) seed 1: val AUC 0.722 @ep 5 | 7 dtk
+  [T6] unit 0 (1/5) seed 2: val AUC 0.739 @ep 14 | 11 dtk
+  [T6] unit 1 (2/5) seed 0: val AUC 0.751 @ep 4 | 8 dtk
+  [T6] unit 1 (2/5) seed 1: val AUC 0.707 @ep 9 | 8 dtk
+  [T6] unit 1 (2/5) seed 2: val AUC 0.686 @ep 8 | 9 dtk
+  [T6] unit 2 (3/5) seed 0: val AUC 0.774 @ep 12 | 10 dtk
+  [T6] unit 2 (3/5) seed 1: val AUC 0.745 @ep 11 | 10 dtk
+  [T6] unit 2 (3/5) seed 2: val AUC 0.779 @ep 7 | 8 dtk
+  [T6] unit 3 (4/5) seed 0: val AUC 0.707 @ep 8 | 8 dtk
+  [T6] unit 3 (4/5) seed 1: val AUC 0.672 @ep 4 | 8 dtk
+  [T6] unit 3 (4/5) seed 2: val AUC 0.685 @ep 17 | 11 dtk
+  [T6] unit 4 (5/5) seed 0: val AUC 0.743 @ep 5 | 7 dtk
+  [T6] unit 4 (5/5) seed 1: val AUC 0.727 @ep 5 | 8 dtk
+  [T6] unit 4 (5/5) seed 2: val AUC 0.754 @ep 6 | 8 dtk
+[T6] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_T6.npz
+        Akurasi 67.2% | Sens 62.9% | F1 63.8% | Presisi 64.7% | AUC 72.8%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+
+===== S5: prediksi validasi dari checkpoint (untuk analisis ambang) =====
+  [S5] selisih maks. prediksi uji checkpoint vs oof_S5.npz = 0.00e+00
+[S5val] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S5val.npz
+        Akurasi 68.2% | Sens 57.7% | F1 62.5% | Presisi 68.2% | AUC 73.4%

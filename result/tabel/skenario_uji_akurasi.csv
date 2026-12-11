@@ -1,0 +1,5 @@
+A,B,A benar/B salah,A salah/B benar,p_McNemar,"dAkurasi (A-B, poin %)",CI95,p_Holm,Signifikan (Holm<0.05)
+S1,S2,296,155,0.0,13.67,"[9.6, 17.4]",0.0,Ya
+S1,S3,106,98,0.6242,0.76,"[-1.8, 3.4]",1.0,Tidak
+S2,S3,163,296,0.0,-12.88,"[-16.9, -8.5]",0.0,Ya
+S4,S5,226,232,0.8153,-0.3,"[-2.5, 1.8]",1.0,Tidak

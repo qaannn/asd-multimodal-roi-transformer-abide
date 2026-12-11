@@ -1,0 +1,7 @@
+Model,Jumlah situs,Situs dihitung (tidak kecil),Akurasi rerata berbobot N (%),Akurasi rerata tak berbobot (%),SD antar-situs Akurasi (poin %),Sensitivitas rerata berbobot N (%),Sensitivitas rerata tak berbobot (%),SD antar-situs Sensitivitas (poin %),AUC rerata berbobot N (%),AUC rerata tak berbobot (%),SD antar-situs AUC (poin %)
+S4 LogReg,36.0,33.0,67.9,67.5,5.9,62.4,63.4,13.7,72.4,72.9,8.1
+T5 LogReg + ComBat,36.0,33.0,67.6,67.5,6.2,65.8,64.9,11.6,72.9,73.2,7.3
+S5 ROI-Transformer,36.0,33.0,68.3,67.3,8.2,55.9,54.9,17.3,72.1,71.4,10.4
+T6 ROI-Transformer + ComBat,36.0,33.0,67.5,66.3,9.0,62.2,60.3,17.8,72.2,71.4,11.7
+Perubahan T5 - S4,,,,,0.3,,,-2.1,,,-0.8
+Perubahan T6 - S5,,,,,0.8,,,0.5,,,1.3

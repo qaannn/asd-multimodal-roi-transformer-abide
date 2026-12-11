@@ -1,0 +1,78 @@
+/usr/local/lib/python3.13/dist-packages/sklearn/model_selection/_split.py:805: UserWarning: The least populated class in y has only 1 members, which is less than n_splits=5.
+  warnings.warn(
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+Dataset abide2_dcan: N=856 | ASD=390 TD=466 | situs=16 (fold dibuat ulang)
+
+===== S4_abide2: LogReg, ABIDE II saja =====
+  [S4_abide2] unit 0 (1/5) N uji=172 selesai | 2 dtk
+  [S4_abide2] unit 1 (2/5) N uji=171 selesai | 2 dtk
+  [S4_abide2] unit 2 (3/5) N uji=171 selesai | 1 dtk
+  [S4_abide2] unit 3 (4/5) N uji=171 selesai | 1 dtk
+  [S4_abide2] unit 4 (5/5) N uji=171 selesai | 2 dtk
+[S4_abide2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S4_abide2.npz
+        Akurasi 67.3% | Sens 60.5% | F1 62.8% | Presisi 65.2% | AUC 72.5%
+
+===== S5_abide2: ROI-Transformer + klinis (rs03), ABIDE II saja =====
+[S5_abide2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 5 unit x 3 seed | lr=7.76e-04 d_model=32
+/usr/local/lib/python3.13/dist-packages/sklearn/impute/_base.py:635: UserWarning: Skipping features without any observed values: [2]. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+/usr/local/lib/python3.13/dist-packages/sklearn/impute/_base.py:635: UserWarning: Skipping features without any observed values: [2]. At least one non-missing value is needed for imputation with strategy='median'.
+  warnings.warn(
+Traceback (most recent call last):
+  File "/content/asd-multimodal-roi-transformer-abide/scripts/11_run_final.py", line 58, in <module>
+    main()
+    ~~~~^^
+  File "/content/asd-multimodal-roi-transformer-abide/scripts/11_run_final.py", line 54, in main
+    FE.run_deep_units(D2, "S5_abide2", D2["fold"], seeds, harmonize=False, cfg_over=over)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/content/asd-multimodal-roi-transformer-abide/src/final_eval.py", line 193, in run_deep_units
+    o = train_one_fold(Dk, k, fusion, cfg=cfg, model_kw=mkw, seed=s, split_seed=SPLIT_SEED, verbose=False,
+                       harmonize=False, ckpt_path=ck)
+  File "/content/asd-multimodal-roi-transformer-abide/src/training.py", line 81, in train_one_fold
+    loss = Fn.cross_entropy(model(m, X_t[j], Ms_t[j]), y_t[j], weight=w)
+                            ~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/asd-multimodal-roi-transformer-abide/src/models.py", line 82, in forward
+    q = self.clin_tok(clin, miss)
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1783, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/dist-packages/torch/nn/modules/module.py", line 1794, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/content/asd-multimodal-roi-transformer-abide/src/models.py", line 29, in forward
+    tok = x.unsqueeze(-1) * self.weight + self.bias
+          ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+RuntimeError: The size of tensor a (6) must match the size of tensor b (7) at non-singleton dimension 1
+/usr/local/lib/python3.13/dist-packages/sklearn/model_selection/_split.py:805: UserWarning: The least populated class in y has only 1 members, which is less than n_splits=5.
+  warnings.warn(
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+  [PERINGATAN] fitur klinis HANDEDNESS_CATEGORY kosong untuk SEMUA 856 subjek -> diisi konstanta (tidak informatif). Model memakai 6 fitur klinis efektif.
+Dataset abide2_dcan: N=856 | ASD=390 TD=466 | situs=16 (fold dibuat ulang)
+
+===== S4_abide2: LogReg, ABIDE II saja =====
+[S4_abide2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S4_abide2.npz
+        Akurasi 67.3% | Sens 60.5% | F1 62.8% | Presisi 65.2% | AUC 72.5%
+
+===== S5_abide2: ROI-Transformer + klinis (rs03), ABIDE II saja =====
+[S5_abide2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 5 unit x 3 seed | lr=7.76e-04 d_model=32
+  [S5_abide2] unit 0 (1/5) seed 0: val AUC 0.778 @ep 3 | 6 dtk
+  [S5_abide2] unit 0 (1/5) seed 1: val AUC 0.781 @ep 3 | 3 dtk
+  [S5_abide2] unit 0 (1/5) seed 2: val AUC 0.759 @ep 5 | 4 dtk
+  [S5_abide2] unit 1 (2/5) seed 0: val AUC 0.733 @ep 3 | 4 dtk
+  [S5_abide2] unit 1 (2/5) seed 1: val AUC 0.707 @ep 23 | 7 dtk
+  [S5_abide2] unit 1 (2/5) seed 2: val AUC 0.747 @ep 4 | 3 dtk
+  [S5_abide2] unit 2 (3/5) seed 0: val AUC 0.754 @ep 5 | 5 dtk
+  [S5_abide2] unit 2 (3/5) seed 1: val AUC 0.716 @ep 2 | 3 dtk
+  [S5_abide2] unit 2 (3/5) seed 2: val AUC 0.774 @ep 2 | 3 dtk
+  [S5_abide2] unit 3 (4/5) seed 0: val AUC 0.727 @ep 1 | 3 dtk
+  [S5_abide2] unit 3 (4/5) seed 1: val AUC 0.680 @ep 3 | 4 dtk
+  [S5_abide2] unit 3 (4/5) seed 2: val AUC 0.743 @ep 5 | 4 dtk
+  [S5_abide2] unit 4 (5/5) seed 0: val AUC 0.736 @ep 24 | 7 dtk
+  [S5_abide2] unit 4 (5/5) seed 1: val AUC 0.684 @ep 1 | 4 dtk
+  [S5_abide2] unit 4 (5/5) seed 2: val AUC 0.699 @ep 4 | 4 dtk
+[S5_abide2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S5_abide2.npz
+        Akurasi 62.4% | Sens 44.9% | F1 52.1% | Presisi 62.1% | AUC 66.8%

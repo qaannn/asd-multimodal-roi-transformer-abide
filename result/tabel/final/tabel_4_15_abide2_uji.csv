@@ -1,0 +1,4 @@
+Keluarga,A,B,N,A benar/B salah,A salah/B benar,p_McNemar,p_Holm,"Signifikan (Holm<0,05)",dAkurasi (poin %),dAkurasi CI95,dSensitivitas (poin %),dSensitivitas CI95,dF1 (poin %),dF1 CI95,dPresisi (poin %),dPresisi CI95,dSpesifisitas (poin %),dSpesifisitas CI95,dAUC (poin %),dAUC CI95
+ABIDE II,S5_abide2 ROI-Transformer (latih II),S4_abide2 LogReg (latih II),856,115,157,0.0128,0.0256,Ya,-4.91,[-8.6; -1.4],-15.64,[-21.3; -9.9],-10.68,[-15.5; -5.7],-3.14,[-8.5; 2.0],4.08,[-0.9; 8.9],-5.68,[-9.5; -1.8]
+ABIDE II,"S4 LogReg (latih I+II), subjek II",S4_abide2 LogReg (latih II),856,99,94,0.7735,0.7735,Tidak,0.58,[-2.7; 3.5],1.79,[-2.9; 6.3],1.1,[-2.7; 4.7],0.31,[-3.9; 4.3],-0.43,[-4.6; 3.9],-0.36,[-3.0; 2.3]
+ABIDE II,"S5 ROI-Transformer (latih I+II), subjek II",S5_abide2 ROI-Transformer (latih II),856,158,112,0.0061,0.0182,Ya,5.37,[1.8; 9.3],8.21,[2.4; 14.4],7.92,[2.7; 13.7],6.94,[1.4; 12.7],3.0,[-1.5; 7.6],4.9,[1.1; 9.2]

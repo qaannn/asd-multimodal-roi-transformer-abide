@@ -1,0 +1,333 @@
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO1 =====
+  [LOSO1] unit A1_CALTECH (1/36) N uji=36 selesai | 5 dtk
+  [LOSO1] unit A1_CMU (2/36) N uji=26 selesai | 6 dtk
+  [LOSO1] unit A1_KKI (3/36) N uji=51 selesai | 5 dtk
+  [LOSO1] unit A1_LEUVEN_1 (4/36) N uji=29 selesai | 7 dtk
+  [LOSO1] unit A1_LEUVEN_2 (5/36) N uji=33 selesai | 4 dtk
+  [LOSO1] unit A1_MAX_MUN (6/36) N uji=53 selesai | 4 dtk
+  [LOSO1] unit A1_NYU (7/36) N uji=182 selesai | 6 dtk
+  [LOSO1] unit A1_OHSU (8/36) N uji=27 selesai | 5 dtk
+  [LOSO1] unit A1_OLIN (9/36) N uji=29 selesai | 5 dtk
+  [LOSO1] unit A1_PITT (10/36) N uji=48 selesai | 7 dtk
+  [LOSO1] unit A1_SBL (11/36) N uji=27 selesai | 5 dtk
+  [LOSO1] unit A1_SDSU (12/36) N uji=35 selesai | 4 dtk
+  [LOSO1] unit A1_STANFORD (13/36) N uji=37 selesai | 7 dtk
+  [LOSO1] unit A1_TRINITY (14/36) N uji=44 selesai | 5 dtk
+  [LOSO1] unit A1_UCLA_1 (15/36) N uji=64 selesai | 5 dtk
+  [LOSO1] unit A1_UCLA_2 (16/36) N uji=23 selesai | 6 dtk
+  [LOSO1] unit A1_UM_1 (17/36) N uji=96 selesai | 4 dtk
+  [LOSO1] unit A1_UM_2 (18/36) N uji=33 selesai | 5 dtk
+  [LOSO1] unit A1_USM (19/36) N uji=98 selesai | 7 dtk
+  [LOSO1] unit A1_YALE (20/36) N uji=56 selesai | 5 dtk
+  [LOSO1] unit A2_BNI_1 (21/36) N uji=49 selesai | 6 dtk
+  [LOSO1] unit A2_EMC_1 (22/36) N uji=36 selesai | 6 dtk
+  [LOSO1] unit A2_GU_1 (23/36) N uji=61 selesai | 5 dtk
+  [LOSO1] unit A2_IP_1 (24/36) N uji=50 selesai | 7 dtk
+  [LOSO1] unit A2_IU_1 (25/36) N uji=37 selesai | 5 dtk
+  [LOSO1] unit A2_KKI_1 (26/36) N uji=189 selesai | 5 dtk
+  [LOSO1] unit A2_KUL_3 (27/36) N uji=27 selesai | 8 dtk
+  [LOSO1] unit A2_NYU_1 (28/36) N uji=77 selesai | 5 dtk
+  [LOSO1] unit A2_NYU_2 (29/36) N uji=27 selesai | 8 dtk
+  [LOSO1] unit A2_OHSU_1 (30/36) N uji=93 selesai | 5 dtk
+  [LOSO1] unit A2_ONRC_2 (31/36) N uji=53 selesai | 5 dtk
+  [LOSO1] unit A2_SDSU_1 (32/36) N uji=56 selesai | 7 dtk
+  [LOSO1] unit A2_TCD_1 (33/36) N uji=36 selesai | 5 dtk
+  [LOSO1] unit A2_UCD_1 (34/36) N uji=31 selesai | 6 dtk
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO2 =====
+[LOSO2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+  [LOSO2] unit A1_CALTECH (1/36) seed 0: val AUC 0.746 @ep 8 | 15 dtk
+  [LOSO2] unit A1_CALTECH (1/36) seed 1: val AUC 0.706 @ep 9 | 11 dtk
+  [LOSO2] unit A1_CALTECH (1/36) seed 2: val AUC 0.745 @ep 5 | 9 dtk
+  [LOSO2] unit A1_CMU (2/36) seed 0: val AUC 0.729 @ep 7 | 11 dtk
+  [LOSO2] unit A1_CMU (2/36) seed 1: val AUC 0.720 @ep 6 | 10 dtk
+  [LOSO2] unit A1_CMU (2/36) seed 2: val AUC 0.747 @ep 4 | 8 dtk
+  [LOSO2] unit A1_KKI (3/36) seed 0: val AUC 0.695 @ep 6 | 10 dtk
+  [LOSO2] unit A1_KKI (3/36) seed 1: val AUC 0.710 @ep 8 | 11 dtk
+  [LOSO2] unit A1_KKI (3/36) seed 2: val AUC 0.732 @ep 9 | 11 dtk
+  [LOSO2] unit A1_LEUVEN_1 (4/36) seed 0: val AUC 0.730 @ep 4 | 9 dtk
+  [LOSO2] unit A1_LEUVEN_1 (4/36) seed 1: val AUC 0.725 @ep 7 | 10 dtk
+  [LOSO2] unit A1_LEUVEN_1 (4/36) seed 2: val AUC 0.722 @ep 4 | 9 dtk
+  [LOSO2] unit A1_LEUVEN_2 (5/36) seed 0: val AUC 0.735 @ep 8 | 10 dtk
+  [LOSO2] unit A1_LEUVEN_2 (5/36) seed 1: val AUC 0.733 @ep 7 | 11 dtk
+  [LOSO2] unit A1_LEUVEN_2 (5/36) seed 2: val AUC 0.755 @ep 6 | 10 dtk
+  [LOSO2] unit A1_MAX_MUN (6/36) seed 0: val AUC 0.763 @ep 4 | 8 dtk
+  [LOSO2] unit A1_MAX_MUN (6/36) seed 1: val AUC 0.744 @ep 10 | 11 dtk
+  [LOSO2] unit A1_MAX_MUN (6/36) seed 2: val AUC 0.773 @ep 5 | 10 dtk
+  [LOSO2] unit A1_NYU (7/36) seed 0: val AUC 0.738 @ep 4 | 8 dtk
+  [LOSO2] unit A1_NYU (7/36) seed 1: val AUC 0.737 @ep 6 | 9 dtk
+  [LOSO2] unit A1_NYU (7/36) seed 2: val AUC 0.745 @ep 6 | 10 dtk
+  [LOSO2] unit A1_OHSU (8/36) seed 0: val AUC 0.740 @ep 2 | 8 dtk
+  [LOSO2] unit A1_OHSU (8/36) seed 1: val AUC 0.741 @ep 3 | 9 dtk
+  [LOSO2] unit A1_OHSU (8/36) seed 2: val AUC 0.724 @ep 5 | 10 dtk
+  [LOSO2] unit A1_OLIN (9/36) seed 0: val AUC 0.738 @ep 8 | 10 dtk
+  [LOSO2] unit A1_OLIN (9/36) seed 1: val AUC 0.755 @ep 4 | 9 dtk
+  [LOSO2] unit A1_OLIN (9/36) seed 2: val AUC 0.755 @ep 8 | 11 dtk
+  [LOSO2] unit A1_PITT (10/36) seed 0: val AUC 0.734 @ep 5 | 9 dtk
+  [LOSO2] unit A1_PITT (10/36) seed 1: val AUC 0.744 @ep 2 | 8 dtk
+  [LOSO2] unit A1_PITT (10/36) seed 2: val AUC 0.744 @ep 3 | 9 dtk
+  [LOSO2] unit A1_SBL (11/36) seed 0: val AUC 0.735 @ep 4 | 8 dtk
+  [LOSO2] unit A1_SBL (11/36) seed 1: val AUC 0.741 @ep 7 | 11 dtk
+  [LOSO2] unit A1_SBL (11/36) seed 2: val AUC 0.762 @ep 4 | 9 dtk
+  [LOSO2] unit A1_SDSU (12/36) seed 0: val AUC 0.749 @ep 6 | 9 dtk
+  [LOSO2] unit A1_SDSU (12/36) seed 1: val AUC 0.718 @ep 5 | 10 dtk
+  [LOSO2] unit A1_SDSU (12/36) seed 2: val AUC 0.755 @ep 3 | 9 dtk
+  [LOSO2] unit A1_STANFORD (13/36) seed 0: val AUC 0.734 @ep 7 | 10 dtk
+  [LOSO2] unit A1_STANFORD (13/36) seed 1: val AUC 0.705 @ep 9 | 11 dtk
+  [LOSO2] unit A1_STANFORD (13/36) seed 2: val AUC 0.736 @ep 5 | 10 dtk
+  [LOSO2] unit A1_TRINITY (14/36) seed 0: val AUC 0.727 @ep 5 | 10 dtk
+  [LOSO2] unit A1_TRINITY (14/36) seed 1: val AUC 0.730 @ep 5 | 9 dtk
+  [LOSO2] unit A1_TRINITY (14/36) seed 2: val AUC 0.732 @ep 4 | 9 dtk
+  [LOSO2] unit A1_UCLA_1 (15/36) seed 0: val AUC 0.731 @ep 6 | 10 dtk
+  [LOSO2] unit A1_UCLA_1 (15/36) seed 1: val AUC 0.705 @ep 6 | 9 dtk
+  [LOSO2] unit A1_UCLA_1 (15/36) seed 2: val AUC 0.731 @ep 8 | 11 dtk
+  [LOSO2] unit A1_UCLA_2 (16/36) seed 0: val AUC 0.745 @ep 5 | 10 dtk
+  [LOSO2] unit A1_UCLA_2 (16/36) seed 1: val AUC 0.735 @ep 10 | 12 dtk
+  [LOSO2] unit A1_UCLA_2 (16/36) seed 2: val AUC 0.751 @ep 9 | 11 dtk
+  [LOSO2] unit A1_UM_1 (17/36) seed 0: val AUC 0.762 @ep 5 | 9 dtk
+  [LOSO2] unit A1_UM_1 (17/36) seed 1: val AUC 0.744 @ep 4 | 9 dtk
+  [LOSO2] unit A1_UM_1 (17/36) seed 2: val AUC 0.786 @ep 3 | 8 dtk
+  [LOSO2] unit A1_UM_2 (18/36) seed 0: val AUC 0.751 @ep 8 | 11 dtk
+  [LOSO2] unit A1_UM_2 (18/36) seed 1: val AUC 0.737 @ep 5 | 10 dtk
+  [LOSO2] unit A1_UM_2 (18/36) seed 2: val AUC 0.756 @ep 5 | 10 dtk
+  [LOSO2] unit A1_USM (19/36) seed 0: val AUC 0.698 @ep 4 | 8 dtk
+  [LOSO2] unit A1_USM (19/36) seed 1: val AUC 0.704 @ep 5 | 10 dtk
+  [LOSO2] unit A1_USM (19/36) seed 2: val AUC 0.712 @ep 4 | 9 dtk
+  [LOSO2] unit A1_YALE (20/36) seed 0: val AUC 0.675 @ep 3 | 8 dtk
+  [LOSO2] unit A1_YALE (20/36) seed 1: val AUC 0.725 @ep 4 | 9 dtk
+  [LOSO2] unit A1_YALE (20/36) seed 2: val AUC 0.715 @ep 12 | 13 dtk
+  [LOSO2] unit A2_BNI_1 (21/36) seed 0: val AUC 0.742 @ep 3 | 8 dtk
+  [LOSO2] unit A2_BNI_1 (21/36) seed 1: val AUC 0.749 @ep 6 | 10 dtk
+  [LOSO2] unit A2_BNI_1 (21/36) seed 2: val AUC 0.748 @ep 7 | 11 dtk
+  [LOSO2] unit A2_EMC_1 (22/36) seed 0: val AUC 0.744 @ep 7 | 10 dtk
+  [LOSO2] unit A2_EMC_1 (22/36) seed 1: val AUC 0.748 @ep 10 | 12 dtk
+  [LOSO2] unit A2_EMC_1 (22/36) seed 2: val AUC 0.760 @ep 8 | 11 dtk
+  [LOSO2] unit A2_GU_1 (23/36) seed 0: val AUC 0.739 @ep 8 | 11 dtk
+  [LOSO2] unit A2_GU_1 (23/36) seed 1: val AUC 0.737 @ep 6 | 10 dtk
+  [LOSO2] unit A2_GU_1 (23/36) seed 2: val AUC 0.762 @ep 4 | 9 dtk
+  [LOSO2] unit A2_IP_1 (24/36) seed 0: val AUC 0.753 @ep 11 | 12 dtk
+  [LOSO2] unit A2_IP_1 (24/36) seed 1: val AUC 0.752 @ep 8 | 11 dtk
+  [LOSO2] unit A2_IP_1 (24/36) seed 2: val AUC 0.771 @ep 7 | 11 dtk
+  [LOSO2] unit A2_IU_1 (25/36) seed 0: val AUC 0.746 @ep 7 | 10 dtk
+  [LOSO2] unit A2_IU_1 (25/36) seed 1: val AUC 0.764 @ep 7 | 11 dtk
+  [LOSO2] unit A2_IU_1 (25/36) seed 2: val AUC 0.754 @ep 14 | 14 dtk
+  [LOSO2] unit A2_KKI_1 (26/36) seed 0: val AUC 0.702 @ep 4 | 9 dtk
+  [LOSO2] unit A2_KKI_1 (26/36) seed 1: val AUC 0.706 @ep 9 | 10 dtk
+  [LOSO2] unit A2_KKI_1 (26/36) seed 2: val AUC 0.694 @ep 6 | 9 dtk
+  [LOSO2] unit A2_KUL_3 (27/36) seed 0: val AUC 0.695 @ep 4 | 9 dtk
+  [LOSO2] unit A2_KUL_3 (27/36) seed 1: val AUC 0.720 @ep 5 | 9 dtk
+  [LOSO2] unit A2_KUL_3 (27/36) seed 2: val AUC 0.736 @ep 7 | 11 dtk
+  [LOSO2] unit A2_NYU_1 (28/36) seed 0: val AUC 0.712 @ep 10 | 12 dtk
+  [LOSO2] unit A2_NYU_1 (28/36) seed 1: val AUC 0.713 @ep 5 | 10 dtk
+  [LOSO2] unit A2_NYU_1 (28/36) seed 2: val AUC 0.751 @ep 7 | 10 dtk
+  [LOSO2] unit A2_NYU_2 (29/36) seed 0: val AUC 0.709 @ep 8 | 11 dtk
+  [LOSO2] unit A2_NYU_2 (29/36) seed 1: val AUC 0.730 @ep 7 | 11 dtk
+  [LOSO2] unit A2_NYU_2 (29/36) seed 2: val AUC 0.739 @ep 7 | 11 dtk
+  [LOSO2] unit A2_OHSU_1 (30/36) seed 0: val AUC 0.700 @ep 7 | 10 dtk
+  [LOSO2] unit A2_OHSU_1 (30/36) seed 1: val AUC 0.709 @ep 15 | 14 dtk
+  [LOSO2] unit A2_OHSU_1 (30/36) seed 2: val AUC 0.704 @ep 7 | 10 dtk
+  [LOSO2] unit A2_ONRC_2 (31/36) seed 0: val AUC 0.721 @ep 6 | 10 dtk
+  [LOSO2] unit A2_ONRC_2 (31/36) seed 1: val AUC 0.745 @ep 9 | 11 dtk
+  [LOSO2] unit A2_ONRC_2 (31/36) seed 2: val AUC 0.741 @ep 7 | 10 dtk
+  [LOSO2] unit A2_SDSU_1 (32/36) seed 0: val AUC 0.692 @ep 8 | 11 dtk
+  [LOSO2] unit A2_SDSU_1 (32/36) seed 1: val AUC 0.694 @ep 4 | 9 dtk
+  [LOSO2] unit A2_SDSU_1 (32/36) seed 2: val AUC 0.712 @ep 12 | 13 dtk
+  [LOSO2] unit A2_TCD_1 (33/36) seed 0: val AUC 0.742 @ep 21 | 17 dtk
+  [LOSO2] unit A2_TCD_1 (33/36) seed 1: val AUC 0.723 @ep 5 | 10 dtk
+  [LOSO2] unit A2_TCD_1 (33/36) seed 2: val AUC 0.747 @ep 11 | 12 dtk
+  [LOSO2] unit A2_UCD_1 (34/36) seed 0: val AUC 0.734 @ep 12 | 13 dtk
+  [LOSO2] unit A2_UCD_1 (34/36) seed 1: val AUC 0.747 @ep 7 | 11 dtk
+  [LOSO2] unit A2_UCD_1 (34/36) seed 2: val AUC 0.768 @ep 7 | 11 dtk
+  [LOSO2] unit A2_UCLA_1 (35/36) seed 0: val AUC 0.701 @ep 6 | 10 dtk
+  [LOSO2] unit A2_UCLA_1 (35/36) seed 1: val AUC 0.717 @ep 6 | 9 dtk
+  [LOSO2] unit A2_UCLA_1 (35/36) seed 2: val AUC 0.736 @ep 6 | 10 dtk
+  [LOSO2] unit A2_USM_1 (36/36) seed 0: val AUC 0.730 @ep 7 | 11 dtk
+  [LOSO2] unit A2_USM_1 (36/36) seed 1: val AUC 0.718 @ep 3 | 8 dtk
+  [LOSO2] unit A2_USM_1 (36/36) seed 2: val AUC 0.758 @ep 6 | 10 dtk
+[LOSO2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO2.npz
+        Akurasi 67.3% | Sens 59.9% | F1 62.7% | Presisi 65.8% | AUC 72.5%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO3 =====
+[LOSO3] konfigurasi rs03 | fusi=cross | ComBat=True (grand mean situs baru=True) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+  [ComBat] 36 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_CALTECH (1/36) seed 0: val AUC 0.759 @ep 8 | 12 dtk
+  [LOSO3] unit A1_CALTECH (1/36) seed 1: val AUC 0.728 @ep 5 | 9 dtk
+  [LOSO3] unit A1_CALTECH (1/36) seed 2: val AUC 0.740 @ep 9 | 11 dtk
+  [ComBat] 26 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_CMU (2/36) seed 0: val AUC 0.730 @ep 6 | 10 dtk
+  [LOSO3] unit A1_CMU (2/36) seed 1: val AUC 0.724 @ep 3 | 9 dtk
+  [LOSO3] unit A1_CMU (2/36) seed 2: val AUC 0.766 @ep 6 | 10 dtk
+  [ComBat] 51 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_KKI (3/36) seed 0: val AUC 0.706 @ep 5 | 9 dtk
+  [LOSO3] unit A1_KKI (3/36) seed 1: val AUC 0.708 @ep 6 | 10 dtk
+  [LOSO3] unit A1_KKI (3/36) seed 2: val AUC 0.730 @ep 7 | 10 dtk
+  [ComBat] 29 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_LEUVEN_1 (4/36) seed 0: val AUC 0.737 @ep 4 | 9 dtk
+  [LOSO3] unit A1_LEUVEN_1 (4/36) seed 1: val AUC 0.735 @ep 6 | 10 dtk
+  [LOSO3] unit A1_LEUVEN_1 (4/36) seed 2: val AUC 0.733 @ep 6 | 10 dtk
+  [ComBat] 33 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_LEUVEN_2 (5/36) seed 0: val AUC 0.749 @ep 8 | 11 dtk
+  [LOSO3] unit A1_LEUVEN_2 (5/36) seed 1: val AUC 0.732 @ep 8 | 11 dtk
+  [LOSO3] unit A1_LEUVEN_2 (5/36) seed 2: val AUC 0.747 @ep 4 | 9 dtk
+  [ComBat] 53 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_MAX_MUN (6/36) seed 0: val AUC 0.760 @ep 4 | 9 dtk
+  [LOSO3] unit A1_MAX_MUN (6/36) seed 1: val AUC 0.752 @ep 4 | 8 dtk
+  [LOSO3] unit A1_MAX_MUN (6/36) seed 2: val AUC 0.768 @ep 5 | 9 dtk
+  [ComBat] 182 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_NYU (7/36) seed 0: val AUC 0.750 @ep 4 | 9 dtk
+  [LOSO3] unit A1_NYU (7/36) seed 1: val AUC 0.740 @ep 6 | 9 dtk
+  [LOSO3] unit A1_NYU (7/36) seed 2: val AUC 0.740 @ep 4 | 8 dtk
+  [ComBat] 27 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_OHSU (8/36) seed 0: val AUC 0.754 @ep 2 | 8 dtk
+  [LOSO3] unit A1_OHSU (8/36) seed 1: val AUC 0.756 @ep 3 | 9 dtk
+  [LOSO3] unit A1_OHSU (8/36) seed 2: val AUC 0.729 @ep 5 | 9 dtk
+  [ComBat] 29 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_OLIN (9/36) seed 0: val AUC 0.717 @ep 6 | 9 dtk
+  [LOSO3] unit A1_OLIN (9/36) seed 1: val AUC 0.757 @ep 4 | 9 dtk
+  [LOSO3] unit A1_OLIN (9/36) seed 2: val AUC 0.762 @ep 5 | 10 dtk
+  [ComBat] 48 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_PITT (10/36) seed 0: val AUC 0.745 @ep 3 | 9 dtk
+  [LOSO3] unit A1_PITT (10/36) seed 1: val AUC 0.743 @ep 2 | 7 dtk
+  [LOSO3] unit A1_PITT (10/36) seed 2: val AUC 0.743 @ep 6 | 10 dtk
+  [ComBat] 27 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_SBL (11/36) seed 0: val AUC 0.740 @ep 4 | 9 dtk
+  [LOSO3] unit A1_SBL (11/36) seed 1: val AUC 0.732 @ep 6 | 10 dtk
+  [LOSO3] unit A1_SBL (11/36) seed 2: val AUC 0.761 @ep 5 | 9 dtk
+  [ComBat] 35 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_SDSU (12/36) seed 0: val AUC 0.760 @ep 11 | 12 dtk
+  [LOSO3] unit A1_SDSU (12/36) seed 1: val AUC 0.733 @ep 3 | 8 dtk
+  [LOSO3] unit A1_SDSU (12/36) seed 2: val AUC 0.772 @ep 6 | 10 dtk
+  [ComBat] 37 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_STANFORD (13/36) seed 0: val AUC 0.728 @ep 5 | 10 dtk
+  [LOSO3] unit A1_STANFORD (13/36) seed 1: val AUC 0.709 @ep 8 | 11 dtk
+  [LOSO3] unit A1_STANFORD (13/36) seed 2: val AUC 0.758 @ep 8 | 10 dtk
+  [ComBat] 44 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_TRINITY (14/36) seed 0: val AUC 0.708 @ep 3 | 8 dtk
+  [LOSO3] unit A1_TRINITY (14/36) seed 1: val AUC 0.726 @ep 5 | 9 dtk
+  [LOSO3] unit A1_TRINITY (14/36) seed 2: val AUC 0.724 @ep 8 | 11 dtk
+  [ComBat] 64 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_UCLA_1 (15/36) seed 0: val AUC 0.737 @ep 4 | 9 dtk
+  [LOSO3] unit A1_UCLA_1 (15/36) seed 1: val AUC 0.724 @ep 5 | 9 dtk
+  [LOSO3] unit A1_UCLA_1 (15/36) seed 2: val AUC 0.734 @ep 6 | 9 dtk
+  [ComBat] 23 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_UCLA_2 (16/36) seed 0: val AUC 0.745 @ep 5 | 9 dtk
+  [LOSO3] unit A1_UCLA_2 (16/36) seed 1: val AUC 0.707 @ep 6 | 10 dtk
+  [LOSO3] unit A1_UCLA_2 (16/36) seed 2: val AUC 0.735 @ep 7 | 11 dtk
+  [ComBat] 96 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_UM_1 (17/36) seed 0: val AUC 0.790 @ep 5 | 10 dtk
+  [LOSO3] unit A1_UM_1 (17/36) seed 1: val AUC 0.759 @ep 5 | 8 dtk
+  [LOSO3] unit A1_UM_1 (17/36) seed 2: val AUC 0.800 @ep 4 | 9 dtk
+  [ComBat] 33 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_UM_2 (18/36) seed 0: val AUC 0.770 @ep 4 | 9 dtk
+  [LOSO3] unit A1_UM_2 (18/36) seed 1: val AUC 0.740 @ep 3 | 9 dtk
+  [LOSO3] unit A1_UM_2 (18/36) seed 2: val AUC 0.775 @ep 5 | 9 dtk
+  [ComBat] 98 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_USM (19/36) seed 0: val AUC 0.715 @ep 4 | 8 dtk
+  [LOSO3] unit A1_USM (19/36) seed 1: val AUC 0.716 @ep 7 | 10 dtk
+  [LOSO3] unit A1_USM (19/36) seed 2: val AUC 0.722 @ep 4 | 10 dtk
+  [ComBat] 56 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A1_YALE (20/36) seed 0: val AUC 0.683 @ep 4 | 9 dtk
+  [LOSO3] unit A1_YALE (20/36) seed 1: val AUC 0.721 @ep 4 | 9 dtk
+  [LOSO3] unit A1_YALE (20/36) seed 2: val AUC 0.709 @ep 4 | 10 dtk
+  [ComBat] 49 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_BNI_1 (21/36) seed 0: val AUC 0.744 @ep 6 | 11 dtk
+  [LOSO3] unit A2_BNI_1 (21/36) seed 1: val AUC 0.746 @ep 4 | 10 dtk
+  [LOSO3] unit A2_BNI_1 (21/36) seed 2: val AUC 0.743 @ep 6 | 10 dtk
+  [ComBat] 36 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_EMC_1 (22/36) seed 0: val AUC 0.734 @ep 26 | 19 dtk
+  [LOSO3] unit A2_EMC_1 (22/36) seed 1: val AUC 0.743 @ep 7 | 11 dtk
+  [LOSO3] unit A2_EMC_1 (22/36) seed 2: val AUC 0.766 @ep 6 | 10 dtk
+  [ComBat] 61 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_GU_1 (23/36) seed 0: val AUC 0.736 @ep 8 | 11 dtk
+  [LOSO3] unit A2_GU_1 (23/36) seed 1: val AUC 0.746 @ep 3 | 8 dtk
+  [LOSO3] unit A2_GU_1 (23/36) seed 2: val AUC 0.757 @ep 5 | 9 dtk
+  [ComBat] 50 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_IP_1 (24/36) seed 0: val AUC 0.768 @ep 5 | 9 dtk
+  [LOSO3] unit A2_IP_1 (24/36) seed 1: val AUC 0.760 @ep 6 | 11 dtk
+  [LOSO3] unit A2_IP_1 (24/36) seed 2: val AUC 0.785 @ep 7 | 11 dtk
+  [ComBat] 37 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_IU_1 (25/36) seed 0: val AUC 0.732 @ep 7 | 11 dtk
+  [LOSO3] unit A2_IU_1 (25/36) seed 1: val AUC 0.739 @ep 8 | 11 dtk
+  [LOSO3] unit A2_IU_1 (25/36) seed 2: val AUC 0.760 @ep 6 | 10 dtk
+  [ComBat] 189 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_KKI_1 (26/36) seed 0: val AUC 0.696 @ep 6 | 9 dtk
+  [LOSO3] unit A2_KKI_1 (26/36) seed 1: val AUC 0.722 @ep 5 | 9 dtk
+  [LOSO3] unit A2_KKI_1 (26/36) seed 2: val AUC 0.698 @ep 5 | 8 dtk
+  [ComBat] 27 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_KUL_3 (27/36) seed 0: val AUC 0.688 @ep 6 | 10 dtk
+  [LOSO3] unit A2_KUL_3 (27/36) seed 1: val AUC 0.685 @ep 4 | 9 dtk
+  [LOSO3] unit A2_KUL_3 (27/36) seed 2: val AUC 0.745 @ep 6 | 10 dtk
+  [ComBat] 77 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_NYU_1 (28/36) seed 0: val AUC 0.722 @ep 7 | 10 dtk
+  [LOSO3] unit A2_NYU_1 (28/36) seed 1: val AUC 0.723 @ep 5 | 10 dtk
+  [LOSO3] unit A2_NYU_1 (28/36) seed 2: val AUC 0.754 @ep 13 | 13 dtk
+  [ComBat] 27 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_NYU_2 (29/36) seed 0: val AUC 0.710 @ep 6 | 10 dtk
+  [LOSO3] unit A2_NYU_2 (29/36) seed 1: val AUC 0.707 @ep 5 | 9 dtk
+  [LOSO3] unit A2_NYU_2 (29/36) seed 2: val AUC 0.737 @ep 6 | 10 dtk
+  [ComBat] 93 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_OHSU_1 (30/36) seed 0: val AUC 0.705 @ep 5 | 10 dtk
+  [LOSO3] unit A2_OHSU_1 (30/36) seed 1: val AUC 0.710 @ep 12 | 13 dtk
+  [LOSO3] unit A2_OHSU_1 (30/36) seed 2: val AUC 0.714 @ep 7 | 10 dtk
+  [ComBat] 53 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_ONRC_2 (31/36) seed 0: val AUC 0.730 @ep 6 | 10 dtk
+  [LOSO3] unit A2_ONRC_2 (31/36) seed 1: val AUC 0.735 @ep 5 | 9 dtk
+  [LOSO3] unit A2_ONRC_2 (31/36) seed 2: val AUC 0.763 @ep 7 | 10 dtk
+  [ComBat] 56 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_SDSU_1 (32/36) seed 0: val AUC 0.685 @ep 4 | 9 dtk
+  [LOSO3] unit A2_SDSU_1 (32/36) seed 1: val AUC 0.703 @ep 6 | 10 dtk
+  [LOSO3] unit A2_SDSU_1 (32/36) seed 2: val AUC 0.728 @ep 8 | 11 dtk
+  [ComBat] 36 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_TCD_1 (33/36) seed 0: val AUC 0.727 @ep 9 | 11 dtk
+  [LOSO3] unit A2_TCD_1 (33/36) seed 1: val AUC 0.714 @ep 10 | 12 dtk
+  [LOSO3] unit A2_TCD_1 (33/36) seed 2: val AUC 0.749 @ep 21 | 16 dtk
+  [ComBat] 31 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_UCD_1 (34/36) seed 0: val AUC 0.736 @ep 11 | 12 dtk
+  [LOSO3] unit A2_UCD_1 (34/36) seed 1: val AUC 0.738 @ep 5 | 10 dtk
+  [LOSO3] unit A2_UCD_1 (34/36) seed 2: val AUC 0.749 @ep 6 | 9 dtk
+  [ComBat] 3 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_UCLA_1 (35/36) seed 0: val AUC 0.696 @ep 5 | 9 dtk
+  [LOSO3] unit A2_UCLA_1 (35/36) seed 1: val AUC 0.713 @ep 7 | 10 dtk
+  [LOSO3] unit A2_UCLA_1 (35/36) seed 2: val AUC 0.730 @ep 6 | 10 dtk
+  [ComBat] 31 subjek dari situs tak dikenal: hanya dinormalkan umum (tanpa koreksi situs)
+  [LOSO3] unit A2_USM_1 (36/36) seed 0: val AUC 0.722 @ep 7 | 11 dtk
+  [LOSO3] unit A2_USM_1 (36/36) seed 1: val AUC 0.722 @ep 3 | 9 dtk
+  [LOSO3] unit A2_USM_1 (36/36) seed 2: val AUC 0.751 @ep 10 | 11 dtk
+[LOSO3] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO3.npz
+        Akurasi 67.8% | Sens 62.1% | F1 63.9% | Presisi 65.8% | AUC 71.7%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO2 =====
+[LOSO2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+[LOSO2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO2.npz
+        Akurasi 67.3% | Sens 59.9% | F1 62.7% | Presisi 65.8% | AUC 72.5%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO1 =====
+  [LOSO1] unit A2_UCLA_1 (35/36) N uji=3 selesai | 5 dtk
+  [LOSO1] unit A2_USM_1 (36/36) N uji=31 selesai | 6 dtk
+[LOSO1] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO1.npz
+        Akurasi 66.9% | Sens 66.2% | F1 64.8% | Presisi 63.4% | AUC 72.6%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO2 =====
+[LOSO2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+[LOSO2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO2.npz
+        Akurasi 67.3% | Sens 59.9% | F1 62.7% | Presisi 65.8% | AUC 72.5%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO3 =====
+[LOSO3] konfigurasi rs03 | fusi=cross | ComBat=True (grand mean situs baru=True) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+[LOSO3] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO3.npz
+        Akurasi 67.8% | Sens 62.1% | F1 63.9% | Presisi 65.8% | AUC 71.7%
