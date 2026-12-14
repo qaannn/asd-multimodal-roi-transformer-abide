@@ -1,0 +1,20 @@
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO1 =====
+[LOSO1] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO1.npz
+        Akurasi 66.9% | Sens 66.2% | F1 64.8% | Presisi 63.4% | AUC 72.6%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO2 =====
+[LOSO2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+[LOSO2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO2.npz
+        Akurasi 67.3% | Sens 59.9% | F1 62.7% | Presisi 65.8% | AUC 72.5%
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+LOSO: 36 situs sebagai unit uji
+
+===== LOSO3 =====
+[LOSO3] konfigurasi rs03 | fusi=cross | ComBat=True (grand mean situs baru=True) | 36 unit x 3 seed | lr=7.76e-04 d_model=32
+[LOSO3] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_LOSO3.npz
+        Akurasi 67.8% | Sens 62.1% | F1 63.9% | Presisi 65.8% | AUC 71.7%

@@ -1,0 +1,14 @@
+/usr/local/lib/python3.13/dist-packages/sklearn/model_selection/_split.py:805: UserWarning: The least populated class in y has only 1 members, which is less than n_splits=5.
+  warnings.warn(
+Dataset abide12_dcan: N=1883 | ASD=865 TD=1018 | ROI=205 | situs=36
+  [PERINGATAN] fitur klinis HANDEDNESS_CATEGORY kosong untuk SEMUA 856 subjek -> diisi konstanta (tidak informatif). Model memakai 6 fitur klinis efektif.
+Dataset abide2_dcan: N=856 | ASD=390 TD=466 | situs=16 (fold dibuat ulang)
+
+===== S4_abide2: LogReg, ABIDE II saja =====
+[S4_abide2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S4_abide2.npz
+        Akurasi 67.3% | Sens 60.5% | F1 62.8% | Presisi 65.2% | AUC 72.5%
+
+===== S5_abide2: ROI-Transformer + klinis (rs03), ABIDE II saja =====
+[S5_abide2] konfigurasi rs03 | fusi=cross | ComBat=False (grand mean situs baru=False) | 5 unit x 3 seed | lr=7.76e-04 d_model=32
+[S5_abide2] SELESAI -> /content/drive/MyDrive/Proposal_Topik_Autism/hasil_repo/metrics/final/oof_S5_abide2.npz
+        Akurasi 62.4% | Sens 44.9% | F1 52.1% | Presisi 62.1% | AUC 66.8%
