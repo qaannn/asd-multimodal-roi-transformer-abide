@@ -38,7 +38,8 @@ setiap keluarga uji. Tabel lengkap tersedia di `result/tabel/final/` (lihat [`re
 | S4 | ABIDE I + II (1.883; 36) | Konektivitas + regresi logistik | **67,9 ± 2,0** | 64,5 ± 3,8 | 64,8 ± 2,4 | 65,3 ± 2,7 | 73,7 ± 2,2 |
 | S5 | ABIDE I + II (1.883; 36) | ROI-Transformer + klinis (*cross-attention*), final | **68,2 ± 2,0** | 57,7 ± 5,9 | 62,4 ± 3,6 | 68,2 ± 2,1 | 73,6 ± 1,3 |
 
-Nilai di atas adalah rerata ± SD antarlipatan pada ambang 0,5. Pooled OOF S4 dan S5 tercantum di
+Nilai di atas adalah rerata ± SD antarlipatan pada ambang 0,5 (sumber: `result/tabel/skenario_ringkasan.csv`; uji
+berpasangan: `result/tabel/skenario_uji_akurasi.csv`). Pooled OOF S4 dan S5 tercantum di
 `tabel_4_13_combat_metrik.csv`.
 
 - **S1, S3, S4, dan S5 setara.** Selisih akurasinya hanya 0,3–2,0 poin. S1 vs S3: +0,76 [−1,8; 3,4], p Holm 1,000.

@@ -29,9 +29,13 @@ Konvensi:
 | `ablasi_fitur_klinis.csv` | Ablasi varian A–F (penanda hilang, tanpa EYE, IQ saja, umur + jenis kelamin) | 07 |
 | `run1_dengan_penanda_hilang/` | Run 1 **dengan** penanda nilai hilang (analisis sensitivitas; tidak dipakai sebagai hasil utama) | 02–04 |
 
-**Belum disertakan: CSV skenario S1–S5.** Ringkasan skenario utama dibuat oleh `scripts/09` ke folder hasil Drive dalam
-tiga berkas: `skenario_ringkasan.csv`, `skenario_ringkasan_bab4.md`, dan `skenario_uji_akurasi.csv`. Salin ketiganya
-ke `tabel/` agar angka S1–S5 di README utama dapat ditelusuri ke berkas.
+### Skenario utama S1–S5 (ABIDE I dan ABIDE I + II DCAN; langkah 08–09)
+
+| Berkas | Isi |
+|---|---|
+| `skenario_ringkasan.csv` | S1–S5: dataset, model, N, rerata ± SD antarlipatan untuk Akurasi (ambang 0,5), AUC, Sensitivitas, Presisi, F1, serta akurasi pada ambang validasi (S3, S5) — sumber Tabel 4.4 naskah |
+| `skenario_ringkasan_bab4.md` | Tabel yang sama dalam format Markdown |
+| `skenario_uji_akurasi.csv` | Uji akurasi berpasangan S1–S2, S1–S3, S2–S3, S4–S5 (McNemar + Holm, selisih + CI95) — sumber Tabel 4.7 naskah |
 
 ## `tabel/final/` — eksperimen tahap akhir (ABIDE I + II DCAN, N = 1.883; langkah 10–12)
 
@@ -101,13 +105,16 @@ Rekap uji berpasangan tahap akhir (Tabel 4.17 naskah) adalah gabungan baris `*_u
 
 | Berkas | Isi |
 |---|---|
-| `log_tahap1.txt` | T5, uji efek situs, T6, prediksi validasi S5 |
-| `log_tahap2.txt` | LOSO-1/2/3 |
-| `log_tahap3.txt` | ABIDE II saja (lihat catatan di bawah) |
+| `log_tahap1.txt` | T5, uji efek situs, T6, prediksi validasi S5 (lengkap, termasuk baris per unit × seed) |
+| `log_tahap2.txt` | LOSO-1/2/3 (lengkap, per situs × seed) |
+| `log_tahap3.txt` | ABIDE II saja (lengkap; lihat catatan di bawah) |
+| `log_tahap1_ringkas.txt`, `log_tahap2_ringkas.txt`, `log_tahap3_ringkas.txt` | Versi ringkas: hanya baris ringkasan per model (tanpa baris per unit dan tanpa run yang gagal) |
 | `log_kompilasi.txt` | Keluaran `scripts/12` |
 
-Catatan untuk `log_tahap3.txt`:
-- **Bagian awal adalah run yang gagal.** Run tersebut berhenti dengan `RuntimeError` (6 vs 7) sebelum commit `6a83cd8`.
-- **Bagian berikutnya adalah run ulang yang berhasil.** Run ini memuat peringatan bahwa `HANDEDNESS_CATEGORY` kosong
-  untuk seluruh 856 subjek ABIDE II.
+Catatan:
+- **`log_tahap3.txt` memuat run yang gagal di bagian awal.** Run tersebut berhenti dengan `RuntimeError` (6 vs 7)
+  sebelum commit `6a83cd8`. Bagian berikutnya adalah run ulang yang berhasil.
+- **Peringatan HANDEDNESS.** Kedua versi log tahap 3 memuat peringatan bahwa `HANDEDNESS_CATEGORY` kosong untuk
+  seluruh 856 subjek ABIDE II.
+- **Angka ringkasan sama.** Angka di versi lengkap dan versi ringkas identik dengan CSV di `tabel/final/`.
 - **Path di dalam log** merujuk ke folder Google Drive tempat eksekusi dijalankan.
