@@ -267,6 +267,7 @@ untuk langkah 10–12. Setelah mengganti runtime, jalankan ulang semua sel dari 
 | 10 | `10_run_loso.py` | LOSO-1/2/3 | CPU / GPU |
 | 11 | `11_run_final.py` | T5, T6, efek situs, prediksi validasi S5, ABIDE II saja | CPU / GPU |
 | 12 | `12_compile_final.py` | `tabel/final/*.csv`, `figure/final/*.png` | CPU |
+| 13 | `13_run_baseline_abide2.py` | baseline proposal (ResNet-50 beku + SVM) pada ABIDE II saja: `tabel_baseline_abide2.csv`, `tabel_baseline_abide2_uji.csv`, `oof_S2_abide2.npz` | GPU disarankan |
 
 ```bash
 # --- Data DCAN (ABIDE I + II) ---
@@ -296,6 +297,7 @@ python scripts/10_run_loso.py --config 2               # Tahap 2, GPU (36 situs 
 python scripts/10_run_loso.py --config 3               # Tahap 2, GPU + ComBat
 python scripts/11_run_final.py --s4-abide2 --s5-abide2 # Tahap 3
 python scripts/12_compile_final.py                     # kompilasi; aman diulang, bagian yang belum ada dilewati
+python scripts/13_run_baseline_abide2.py              # baseline proposal pada ABIDE II (lipatan = S5_abide2) + McNemar vs S5_abide2
 ```
 
 Catatan eksekusi:

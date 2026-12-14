@@ -81,6 +81,15 @@ Konvensi:
 | `ambang_per_fold.csv` | Ambang terpilih per lipatan dan sensitivitas validasi pada ambang tersebut |
 | `ambang_uji.csv` | Setiap metode vs ambang 0,5 (keluarga "Ambang S5" dan "Ambang T6") |
 
+### Baseline proposal pada ABIDE II (`scripts/13`, permintaan pembimbing)
+
+| Berkas | Isi |
+|---|---|
+| `tabel_baseline_abide2.csv` | ResNet-50 beku + SVM (latih ABIDE II) dan S5_abide2: metrik pooled + IK 95% + rerata ± SD antarlipatan (N = 856) |
+| `tabel_baseline_abide2_uji.csv` | McNemar exact + Holm: S5_abide2 vs baseline ABIDE II, selisih tiap metrik + IK 95% |
+
+Berkas ini belum ada di repo sampai `scripts/13` dijalankan dan keluarannya disalin dari Drive.
+
 ### Lain-lain
 
 | Berkas | Isi |
