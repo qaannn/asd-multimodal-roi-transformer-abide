@@ -6,6 +6,8 @@ pengaturan default (tanpa penanda nilai hilang), lalu disalin ke sini. Berkas be
 berada di folder hasil Drive (`ASD_RESULT_DIR`).
 
 Konvensi:
+- Nama model di CSV memakai **ID kode**, bukan penamaan naskah. Pemetaan: kode `S2` = naskah S1; `Baseline ABIDE II`
+  = naskah S2; `S5_abide2` = naskah S4; kode `S1`/`S4_abide2`/`S4` = pembanding LR-I/LR-II/LR-I+II (lihat README utama).
 - Pada `tabel/final/`, persen ditulis dengan titik desimal.
 - "pooled" berarti prediksi *out-of-fold* dari semua lipatan digabung.
 - `CI95` adalah interval *bootstrap* 1.000×.
@@ -33,9 +35,9 @@ Konvensi:
 
 | Berkas | Isi |
 |---|---|
-| `skenario_ringkasan.csv` | S1–S5: dataset, model, N, rerata ± SD antarlipatan untuk Akurasi (ambang 0,5), AUC, Sensitivitas, Presisi, F1, serta akurasi pada ambang validasi (S3, S5) — sumber Tabel 4.4 naskah |
+| `skenario_ringkasan.csv` | ID kode S1–S5 (= naskah LR-I, S1, S3, LR-I+II, S5): dataset, model, N, rerata ± SD antarlipatan untuk Akurasi (ambang 0,5), AUC, Sensitivitas, Presisi, F1, serta akurasi pada ambang validasi (S3, S5) — sumber Tabel 4.4 naskah |
 | `skenario_ringkasan_bab4.md` | Tabel yang sama dalam format Markdown |
-| `skenario_uji_akurasi.csv` | Uji akurasi berpasangan S1–S2, S1–S3, S2–S3, S4–S5 (McNemar + Holm, selisih + CI95) — sumber Tabel 4.7 naskah |
+| `skenario_uji_akurasi.csv` | Uji akurasi berpasangan S1–S2, S1–S3, S2–S3, S4–S5 (McNemar + Holm, selisih + CI95) — baris S2–S3 (naskah S1 vs S3) menjadi Tabel 4.7; baris S1–S3, S1–S2, S4–S5 (pembanding LR) menjadi Tabel 4.19 |
 
 ## `tabel/final/` — eksperimen tahap akhir (ABIDE I + II DCAN, N = 1.883; langkah 10–12)
 
@@ -69,7 +71,7 @@ Konvensi:
 
 | Berkas | Isi |
 |---|---|
-| `tabel_4_15_abide2_metrik.csv` | `S4_abide2`, `S5_abide2` (latih ABIDE II), serta S4/S5 (latih I+II) yang dievaluasi pada subjek ABIDE II (N = 856) |
+| `tabel_4_15_abide2_metrik.csv` | `S4_abide2` (= LR-II), `S5_abide2` (= naskah S4) (latih ABIDE II), serta S4/S5 (latih I+II) yang dievaluasi pada subjek ABIDE II (N = 856) |
 | `tabel_4_15_abide2_uji.csv` | Tiga perbandingan berpasangan keluarga "ABIDE II" |
 | `info_S5_abide2.csv` | Per lipatan: AUC validasi ensemble, epoch terbaik, durasi |
 
@@ -81,14 +83,14 @@ Konvensi:
 | `ambang_per_fold.csv` | Ambang terpilih per lipatan dan sensitivitas validasi pada ambang tersebut |
 | `ambang_uji.csv` | Setiap metode vs ambang 0,5 (keluarga "Ambang S5" dan "Ambang T6") |
 
-### Baseline proposal pada ABIDE II (`scripts/13`, permintaan pembimbing)
+### Baseline proposal pada ABIDE II = skenario naskah S2 (`scripts/13`, permintaan pembimbing)
 
 | Berkas | Isi |
 |---|---|
 | `tabel_baseline_abide2.csv` | ResNet-50 beku + SVM (latih ABIDE II) dan S5_abide2: metrik pooled + IK 95% + rerata ± SD antarlipatan (N = 856) |
 | `tabel_baseline_abide2_uji.csv` | McNemar exact + Holm: S5_abide2 vs baseline ABIDE II, selisih tiap metrik + IK 95% |
 
-Berkas ini belum ada di repo sampai `scripts/13` dijalankan dan keluarannya disalin dari Drive.
+Keluaran resmi eksekusi Colab (lihat `log/final/log_tahap4_baseline_abide2.txt`). Sumber Tabel 4.4 (baris S2), 4.7 (S4 vs S2), 4.15, dan 4.17 naskah.
 
 ### Lain-lain
 
@@ -119,6 +121,7 @@ Rekap uji berpasangan tahap akhir (Tabel 4.17 naskah) adalah gabungan baris `*_u
 | `log_tahap3.txt` | ABIDE II saja (lengkap; lihat catatan di bawah) |
 | `log_tahap1_ringkas.txt`, `log_tahap2_ringkas.txt`, `log_tahap3_ringkas.txt` | Versi ringkas: hanya baris ringkasan per model (tanpa baris per unit dan tanpa run yang gagal) |
 | `log_kompilasi.txt` | Keluaran `scripts/12` |
+| `log_tahap4_baseline_abide2.txt` | `scripts/13`: baseline ResNet-50 beku + SVM pada ABIDE II (naskah S2) dan uji vs `S5_abide2` |
 
 Catatan:
 - **`log_tahap3.txt` memuat run yang gagal di bagian awal.** Run tersebut berhenti dengan `RuntimeError` (6 vs 7)

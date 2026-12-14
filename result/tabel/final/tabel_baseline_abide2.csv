@@ -1,0 +1,3 @@
+Model,N,Akurasi (%),Akurasi CI95,Akurasi per-fold (%),Sensitivitas (%),Sensitivitas CI95,Sensitivitas per-fold (%),F1 (%),F1 CI95,F1 per-fold (%),Presisi (%),Presisi CI95,Presisi per-fold (%),Spesifisitas (%),Spesifisitas CI95,Spesifisitas per-fold (%),AUC (%),AUC CI95,AUC per-fold (%)
+Baseline ABIDE II: ResNet-50 beku + SVM (latih II),856,55.0,[51.5; 58.3],55.0 ± 3.2,52.8,[47.8; 57.5],52.8 ± 8.6,51.7,[47.3; 55.8],51.4 ± 5.2,50.6,[45.6; 55.4],50.6 ± 3.7,56.9,[52.2; 61.3],56.9 ± 6.8,55.4,[51.6; 59.1],56.0 ± 2.7
+S5_abide2 ROI-Transformer (latih II),856,62.4,[59.1; 65.5],62.4 ± 5.2,44.9,[39.9; 49.9],45.0 ± 16.3,52.1,[47.6; 56.7],51.1 ± 8.5,62.1,[56.2; 67.8],65.1 ± 10.3,77.0,[73.5; 80.5],77.3 ± 18.8,66.8,[62.9; 70.3],68.7 ± 5.1

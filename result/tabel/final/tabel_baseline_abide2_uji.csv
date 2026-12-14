@@ -1,0 +1,2 @@
+Keluarga,A,B,N,A benar/B salah,A salah/B benar,p_McNemar,p_Holm,"Signifikan (Holm<0,05)",dAkurasi (poin %),dAkurasi CI95,dSensitivitas (poin %),dSensitivitas CI95,dF1 (poin %),dF1 CI95,dPresisi (poin %),dPresisi CI95,dSpesifisitas (poin %),dSpesifisitas CI95,dAUC (poin %),dAUC CI95
+Baseline ABIDE II,S5_abide2 ROI-Transformer (latih II),Baseline ABIDE II: ResNet-50 beku + SVM (latih II),856,216,153,0.0012,0.0012,Ya,7.36,[3.0; 12.0],-7.95,[-14.4; -1.6],0.39,[-5.1; 6.0],11.44,[5.9; 17.2],20.17,[14.5; 25.9],11.43,[6.3; 16.6]

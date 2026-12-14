@@ -4,10 +4,12 @@ Repositori Tugas Akhir S1 Informatika (versi **Final Sidang**). Penelitian ini m
 dari dua sumber data. Sumber pertama adalah matriks konektivitas fungsional rs-fMRI dari data ABIDE I dan II yang
 diproses dengan *pipeline* DCAN (atlas Markov 2012 + subkortikal, 205 ROI). Sumber kedua adalah tujuh variabel fenotipik
 (klinis). Model usulan adalah **ROI-Transformer** yang memperlakukan setiap ROI sebagai token. Model ini memadukan data
-klinis melalui ***cross-attention***. Pembandingnya adalah regresi logistik dan ResNet-50 beku + SVM.
+klinis melalui ***cross-attention***. *Baseline* utama (dari proposal) adalah ResNet-50 beku + SVM. Regresi logistik
+teraturisasi L2 hanya dipakai sebagai pembanding tambahan (*sanity check*).
 
 > **Status.** Seluruh eksperimen pada naskah Final Sidang selesai dijalankan:
-> - skenario utama S1–S5;
+> - skenario utama progresif S1–S5 (baseline proposal → model usulan), termasuk baseline pada ABIDE II (`scripts/13`);
+> - pembanding regresi logistik (*sanity check*);
 > - analisis tambahan C-PAC;
 > - ComBat T5/T6 dan uji efek situs sisa;
 > - LOSO-1/2/3;
@@ -28,26 +30,65 @@ Semua angka dalam persen. "Pooled OOF" berarti prediksi *out-of-fold* dari kelim
 kurung siku adalah CI 95% *bootstrap* (1.000×). Uji beda akurasi memakai McNemar eksak dengan koreksi Holm di dalam
 setiap keluarga uji. Tabel lengkap tersedia di `result/tabel/final/` (lihat [`result/README.md`](result/README.md)).
 
+### Penamaan skenario (naskah) dan ID di kode/CSV
+
+Sesuai arahan pembimbing, naskah memakai lima skenario utama yang progresif. ID pada kode dan CSV tidak diubah agar
+hasil tetap dapat direproduksi, sehingga beberapa nama berbeda:
+
+| Naskah | Peran | ID di kode / CSV |
+|---|---|---|
+| **S1** | *Baseline* proposal, ABIDE I: ResNet-50 beku + SVM | `S2` (`oof_S2.npz`, baris S2 di `skenario_ringkasan.csv`) |
+| **S2** | *Baseline* proposal, ABIDE II: ResNet-50 beku + SVM | `Baseline ABIDE II` / `S2_abide2` (`scripts/13`, `tabel_baseline_abide2*.csv`) |
+| **S3** | Model usulan, ABIDE I: ROI-Transformer + klinis | `S3` |
+| **S4** | Model usulan, ABIDE II: ROI-Transformer + klinis | `S5_abide2` |
+| **S5** | Model usulan final, ABIDE I + II | `S5` |
+| LR-I | Pembanding regresi logistik, ABIDE I | `S1` |
+| LR-II | Pembanding regresi logistik, ABIDE II | `S4_abide2` |
+| LR-I+II | Pembanding regresi logistik, ABIDE I + II | `S4` |
+| T5 / T6 | LR-I+II + ComBat / S5 + ComBat | `T5` / `T6` |
+
 ### 1. Skenario utama S1–S5 (DCAN, 5-fold berstrata label + situs, seed 42)
 
 | Skenario | Dataset (N, situs) | Model | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
 |---|---|---|---|---|---|---|---|
-| S1 | ABIDE I (1.027; 20) | Konektivitas + regresi logistik | **67,0 ± 3,5** | 62,6 ± 4,2 | 63,7 ± 3,7 | 64,9 ± 3,5 | 74,5 ± 3,1 |
-| S2 | ABIDE I (1.027; 20) | ResNet-50 beku + SVM | **53,3 ± 5,3** | 44,6 ± 4,2 | 47,0 ± 4,0 | 50,0 ± 6,8 | 53,8 ± 4,5 |
+| S1 | ABIDE I (1.027; 20) | ResNet-50 beku + SVM (*baseline* proposal) | **53,3 ± 5,3** | 44,6 ± 4,2 | 47,0 ± 4,0 | 50,0 ± 6,8 | 53,8 ± 4,5 |
+| S2 | ABIDE II (856; 16) | ResNet-50 beku + SVM (*baseline* proposal) | **55,0 ± 3,2** | 52,8 ± 8,6 | 51,4 ± 5,2 | 50,6 ± 3,7 | 56,0 ± 2,7 |
 | S3 | ABIDE I (1.027; 20) | ROI-Transformer + klinis (*cross-attention*) | **66,2 ± 3,1** | 64,2 ± 3,3 | 63,8 ± 2,6 | 63,5 ± 3,7 | 71,8 ± 1,9 |
-| S4 | ABIDE I + II (1.883; 36) | Konektivitas + regresi logistik | **67,9 ± 2,0** | 64,5 ± 3,8 | 64,8 ± 2,4 | 65,3 ± 2,7 | 73,7 ± 2,2 |
+| S4 | ABIDE II (856; 16) | ROI-Transformer + klinis (*cross-attention*) | **62,4 ± 5,2** | 45,0 ± 16,3 | 51,1 ± 8,5 | 65,1 ± 10,3 | 68,7 ± 5,1 |
 | S5 | ABIDE I + II (1.883; 36) | ROI-Transformer + klinis (*cross-attention*), final | **68,2 ± 2,0** | 57,7 ± 5,9 | 62,4 ± 3,6 | 68,2 ± 2,1 | 73,6 ± 1,3 |
 
-Nilai di atas adalah rerata ± SD antarlipatan pada ambang 0,5 (sumber: `result/tabel/skenario_ringkasan.csv`; uji
-berpasangan: `result/tabel/skenario_uji_akurasi.csv`). Pooled OOF S4 dan S5 tercantum di
-`tabel_4_13_combat_metrik.csv`.
+Nilai di atas adalah rerata ± SD antarlipatan pada ambang 0,5. Sumber: `result/tabel/skenario_ringkasan.csv`
+(S1 = baris `S2`, S3, S5), `tabel_baseline_abide2.csv` (S2), dan kolom "per-fold" `tabel_4_15_abide2_metrik.csv` (S4).
 
-- **S1, S3, S4, dan S5 setara.** Selisih akurasinya hanya 0,3–2,0 poin. S1 vs S3: +0,76 [−1,8; 3,4], p Holm 1,000.
-  S4 vs S5: −0,30 [−2,5; 1,8], p Holm 1,000.
-- **S2 jauh tertinggal.** Selisihnya 12,9–14,9 poin (p Holm < 0,0001). Fitur citra ImageNet beku tidak dapat
-  membaca matriks konektivitas.
-- **Profil kesalahan berbeda.** S5 memiliki presisi tertinggi (68,2%) tetapi sensitivitas lebih rendah (57,7%).
-  S4 memiliki sensitivitas dan F1 tertinggi.
+Uji berpasangan pada subjek yang sama (McNemar eksak + Holm):
+
+| A | B | Subjek uji | A benar/B salah | A salah/B benar | Selisih akurasi [IK 95%] | p Holm |
+|---|---|---|---|---|---|---|
+| S3 | S1 | ABIDE I (1.027) | 296 | 163 | +12,88 [8,5; 16,9] | < 0,0001 |
+| S4 | S2 | ABIDE II (856) | 216 | 153 | +7,36 [3,0; 12,0] | 0,0012 |
+| S5 (subjek ABIDE II) | S4 | ABIDE II (856) | 158 | 112 | +5,37 [1,8; 9,3] | 0,018 |
+
+- **Baseline proposal mendekati peluang acak pada kedua kohort** (AUC 53,8% dan 56,0%). Fitur citra ImageNet beku
+  tidak dapat membaca matriks konektivitas.
+- **Model usulan unggul signifikan atas baseline** pada ABIDE I (+12,88 poin) dan ABIDE II (+7,36 poin). Pada ABIDE II
+  sensitivitas S4 justru lebih rendah dari S2 (−7,95 poin [−14,4; −1,6]); keunggulannya datang dari spesifisitas dan presisi.
+- **Penambahan data membantu ROI-Transformer.** Pada subjek ABIDE II, S5 (latih I + II) unggul +5,37 poin atas S4.
+- **Catatan.** Urutan S3 → S4 → S5 dievaluasi pada kohort berbeda; hanya tiga baris tabel di atas yang merupakan uji
+  berpasangan.
+
+### 1b. Analisis tambahan: pembanding regresi logistik teraturisasi (*sanity check*)
+
+Model linear teraturisasi adalah pembanding kuat pada data konektivitas (He dkk., 2020; Abraham dkk., 2017), sehingga
+dilaporkan terpisah agar keunggulan model usulan tidak dilebih-lebihkan.
+
+| A | B | Subjek uji | A benar/B salah | A salah/B benar | Selisih akurasi [IK 95%] | p Holm |
+|---|---|---|---|---|---|---|
+| S3 | LR-I (67,0 ± 3,5) | ABIDE I (1.027) | 98 | 106 | −0,76 [−3,4; 1,8] | 1,000 |
+| S4 | LR-II (67,3 ± 1,7) | ABIDE II (856) | 115 | 157 | −4,91 [−8,6; −1,4] | 0,026 |
+| S5 | LR-I+II (67,9 ± 2,0) | ABIDE I + II (1.883) | 232 | 226 | +0,30 [−1,8; 2,5] | 1,000 |
+
+- ROI-Transformer **setara** dengan regresi logistik pada ABIDE I dan data gabungan, dan **kalah** bila dilatih pada
+  ABIDE II saja. Keunggulan model usulan adalah terhadap *baseline* proposal, bukan terhadap model linear yang kuat.
 
 ### 2. Harmonisasi ComBat bebas kebocoran (T5, T6) dan uji efek situs sisa
 
@@ -56,13 +97,13 @@ Situs yang memiliki kurang dari 5 subjek latih digabung ke batch `RARE`.
 
 | Model (pooled OOF, N = 1.883) | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
 |---|---|---|---|---|---|
-| S4 regresi logistik | **67,9** [65,8; 69,9] | 64,5 | 64,8 | 65,2 | 73,6 |
-| T5 = S4 + ComBat | **66,5** [64,5; 68,7] | 63,6 | 63,6 | 63,6 | 71,4 |
+| LR-I+II regresi logistik | **67,9** [65,8; 69,9] | 64,5 | 64,8 | 65,2 | 73,6 |
+| T5 = LR-I+II + ComBat | **66,5** [64,5; 68,7] | 63,6 | 63,6 | 63,6 | 71,4 |
 | S5 ROI-Transformer + klinis | **68,2** [66,1; 70,3] | 57,7 | 62,5 | 68,2 | 73,4 |
 | T6 = S5 + ComBat | **67,2** [65,1; 69,5] | 62,9 | 63,8 | 64,7 | 72,8 |
 
 - **ComBat tidak menaikkan akurasi.**
-  - T5 − S4 = −1,33 poin [−2,8; 0,0], p Holm 0,139.
+  - T5 − LR-I+II = −1,33 poin [−2,8; 0,0], p Holm 0,139.
   - T6 − S5 = −1,01 poin [−2,5; 0,6], p Holm 0,240.
   - Kedua selisih tidak signifikan.
   - Pada T6, sensitivitas naik 5,2 poin [3,1; 7,6], tetapi spesifisitas turun 6,3 poin.
@@ -85,7 +126,7 @@ Situs yang memiliki kurang dari 5 subjek latih digabung ke batch `RARE`.
   - LOSO-2 vs LOSO-1: +0,37 poin, p Holm 1,000.
   - LOSO-3 vs LOSO-2: +0,48 poin, p Holm 1,000.
 - **LOSO tidak berbeda signifikan dari validasi silang 5-fold:**
-  - LOSO-1 vs S4: −0,96 poin, p Holm 0,537.
+  - LOSO-1 vs LR-I+II: −0,96 poin, p Holm 0,537.
   - LOSO-2 vs S5: −0,90 poin, p Holm 0,537.
   - Artinya, model dapat diterapkan ke situs baru tanpa penurunan akurasi yang terdeteksi.
 - **Variasi antarsitus besar** (SD akurasi sekitar 8 poin).
@@ -94,19 +135,23 @@ Situs yang memiliki kurang dari 5 subjek latih digabung ke batch `RARE`.
 
 ### 4. Subkohort ABIDE II saja (N = 856, 16 situs)
 
+Baseline S2 (ResNet-50 beku + SVM, latih ABIDE II): akurasi **55,0** [51,5; 58,3], sensitivitas 52,8, F1 51,7,
+presisi 50,6, AUC 55,4 (pooled OOF; `tabel_baseline_abide2.csv`).
+
+
 | Model, dievaluasi pada subjek ABIDE II | **Akurasi** | Sensitivitas | F1 | Presisi | AUC |
 |---|---|---|---|---|---|
-| `S4_abide2` regresi logistik (latih ABIDE II saja) | **67,3** [64,4; 70,7] | 60,5 | 62,8 | 65,2 | 72,5 |
-| `S5_abide2` ROI-Transformer + klinis (latih ABIDE II saja) | **62,4** [59,1; 65,5] | 44,9 | 52,1 | 62,1 | 66,8 |
-| S4 (latih ABIDE I + II), subjek ABIDE II | **67,9** [64,5; 71,0] | 62,3 | 63,9 | 65,5 | 72,1 |
+| LR-II regresi logistik (latih ABIDE II saja; kode `S4_abide2`) | **67,3** [64,4; 70,7] | 60,5 | 62,8 | 65,2 | 72,5 |
+| **S4** ROI-Transformer + klinis (latih ABIDE II saja; kode `S5_abide2`) | **62,4** [59,1; 65,5] | 44,9 | 52,1 | 62,1 | 66,8 |
+| LR-I+II (latih ABIDE I + II), subjek ABIDE II | **67,9** [64,5; 71,0] | 62,3 | 63,9 | 65,5 | 72,1 |
 | S5 (latih ABIDE I + II), subjek ABIDE II | **67,8** [64,7; 70,9] | 53,1 | 60,0 | 69,0 | 71,7 |
 
-- **ROI-Transformer butuh data besar.** Bila dilatih pada ABIDE II saja, akurasinya 4,91 poin lebih rendah daripada
-  regresi logistik [−8,6; −1,4], p Holm 0,026 (signifikan).
+- **ROI-Transformer butuh data besar.** Bila dilatih pada ABIDE II saja (S4), akurasinya 4,91 poin lebih rendah daripada
+  regresi logistik LR-II [−8,6; −1,4], p Holm 0,026 (signifikan).
 - **Penambahan ABIDE I menolong ROI-Transformer.** Model yang dilatih pada data gabungan naik **+5,37 poin**
   [1,8; 9,3], p Holm 0,018 (signifikan).
 - **Regresi logistik tidak terpengaruh jumlah data.** Selisihnya +0,58 poin, p Holm 0,774.
-- **Catatan:** `S5_abide2` memakai 6 fitur klinis efektif (lihat Catatan Reproduktivitas).
+- **Catatan:** S4 (`S5_abide2`) memakai 6 fitur klinis efektif (lihat Catatan Reproduktivitas).
 
 ### 5. Kalibrasi probabilitas (*Platt scaling*) dan ambang keputusan (S5, pooled OOF, N = 1.883)
 
@@ -139,9 +184,9 @@ ABIDE II**. Hal ini terkonfirmasi oleh peringatan pada `result/log/final/log_tah
 | Analisis | Perlakuan nilai kosong | Dampak |
 |---|---|---|
 | S5, T6, LOSO-2, LOSO-3 (latih ABIDE I + II) | Imputasi median di-*fit* per lipatan pada data latih (`training.prep_clin_safe`). Median tersebut praktis berasal dari subjek **ABIDE I** di data latih lipatan itu. | Semua subjek ABIDE II menerima nilai yang sama. Variabel ini tidak membawa informasi lateralitas untuk ABIDE II. |
-| `S5_abide2` (latih ABIDE II saja) | Kolom kosong seluruhnya, sehingga diisi konstanta 0 (`final_eval._fill_empty_clinical`, commit `6a83cd8`) agar dimensi token klinis tetap 7. | Model memakai **6 fitur klinis efektif**. Nilainya **bukan** median ABIDE I. |
+| S4 / `S5_abide2` (latih ABIDE II saja) | Kolom kosong seluruhnya, sehingga diisi konstanta 0 (`final_eval._fill_empty_clinical`, commit `6a83cd8`) agar dimensi token klinis tetap 7. | Model memakai **6 fitur klinis efektif**. Nilainya **bukan** median ABIDE I. |
 | S3 (ABIDE I saja) | Imputasi median per lipatan seperti biasa | Tidak terdampak. |
-| S1, S2, S4, T5, LOSO-1 | Tidak memakai fitur klinis | Tidak terdampak. |
+| S1, S2 (ResNet), LR-I, LR-II, LR-I+II, T5, LOSO-1 | Tidak memakai fitur klinis | Tidak terdampak. |
 
 - **Dugaan penyebab (belum diverifikasi).** `dcan._hand()` hanya mengenali kode teks (awalan r/l/a/m), sedangkan
   `participants.tsv` ABIDE II kemungkinan memakai kode angka. Periksa berkas fenotipik mentah ABIDE II sebelum
@@ -205,7 +250,7 @@ CC200, 20 situs).
 │   ├── training.py       # 5-fold, early stopping, ensemble seed, random search
 │   ├── baselines.py      # baseline linear + prediksi out-of-fold (ComBat opsional)
 │   ├── harmonize.py      # ComBat anti-kebocoran (fit pada data latih; situs tak terlihat -> grand mean)
-│   ├── resnet_baseline.py# ResNet-50 beku + SVM (S2)
+│   ├── resnet_baseline.py# ResNet-50 beku + SVM (baseline proposal S1/S2 naskah)
 │   ├── scenarios.py      # definisi & runner skenario S1-S5 + analisis tambahan
 │   ├── report.py         # kompilasi ringkasan skenario + uji akurasi berpasangan
 │   ├── final_eval.py     # tahap akhir: ComBat T5/T6, LOSO, efek situs, ABIDE II saja, ambang/kalibrasi
@@ -262,12 +307,12 @@ untuk langkah 10–12. Setelah mengganti runtime, jalankan ulang semua sel dari 
 | 05 | `05_diagnostic_frozen_backbones.py` | diagnostik backbone beku (arsip) | GPU |
 | 06 | `06_per_site_evaluation.py` | AUC dalam situs C-PAC | CPU |
 | 07 | `07_clinical_ablation.py` | ablasi fitur klinis / penanda hilang | CPU |
-| 08 | `08_run_scenarios.py` | skenario S1–S5 (`oof_S*.npz`, `config_S3.json`, checkpoint S5) | GPU (S2, S3, S5) |
+| 08 | `08_run_scenarios.py` | ID kode S1–S5 = naskah LR-I, S1, S3, LR-I+II, S5 (`oof_S*.npz`, `config_S3.json`, checkpoint S5) | GPU (S2, S3, S5) |
 | 09 | `09_compile_scenarios.py` | `skenario_ringkasan.csv`, `skenario_uji_akurasi.csv` | CPU |
 | 10 | `10_run_loso.py` | LOSO-1/2/3 | CPU / GPU |
 | 11 | `11_run_final.py` | T5, T6, efek situs, prediksi validasi S5, ABIDE II saja | CPU / GPU |
 | 12 | `12_compile_final.py` | `tabel/final/*.csv`, `figure/final/*.png` | CPU |
-| 13 | `13_run_baseline_abide2.py` | baseline proposal (ResNet-50 beku + SVM) pada ABIDE II saja: `tabel_baseline_abide2.csv`, `tabel_baseline_abide2_uji.csv`, `oof_S2_abide2.npz` | GPU disarankan |
+| 13 | `13_run_baseline_abide2.py` | skenario naskah **S2**: baseline proposal (ResNet-50 beku + SVM) pada ABIDE II saja: `tabel_baseline_abide2.csv`, `tabel_baseline_abide2_uji.csv`, `oof_S2_abide2.npz` | GPU disarankan |
 
 ```bash
 # --- Data DCAN (ABIDE I + II) ---
@@ -386,6 +431,9 @@ Tabel lengkap: `result/tabel/`.
 
 - Di Martino dkk., 2014; 2017 — ABIDE I dan ABIDE II.
 - Feczko dkk. — ABCD-HCP / DCAN *pipeline*; Craddock dkk., 2012; 2013 — CC200 dan Preprocessed Connectomes Project.
-- Johnson dkk., 2007 — ComBat; Fortin dkk., 2017/2018 — ComBat untuk data neuroimaging.
+- Johnson dkk., 2007 — ComBat; Fortin dkk., 2017/2018 — ComBat untuk data neuroimaging; Yu dkk., 2018 — ComBat
+  untuk konektivitas fungsional multisitus.
+- Abraham dkk., 2017 (NeuroImage) dan Heinsfeld dkk., 2018 — validasi lintas situs (LOSO) pada ABIDE; He dkk., 2020
+  (NeuroImage) — model linear teraturisasi sebagai pembanding kuat untuk deep learning pada data konektom.
 - Kan dkk., 2022 — Brain Network Transformer (NeurIPS).
 - Platt, 1999; Guo dkk., 2017 — kalibrasi probabilitas.
